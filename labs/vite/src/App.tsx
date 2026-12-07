@@ -1,9 +1,15 @@
 import { useEffect, useReducer, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { equipoReducer } from "../../../packages/dominio/equipoReducer";
+import { serializarFiltros } from "../../../packages/dominio/filtros";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { sumarCreditos } from "../../../packages/dominio/reclutar";
+import { Aviso } from "./Aviso";
+import { Dialogo } from "./Dialogo";
+import { EstadoCatalogo } from "./EstadoCatalogo";
+import { FiltrosCatalogo } from "./FiltrosCatalogo";
+import type { ValoresFiltros } from "./FormularioFiltros";
 import { SeleccionProvider, useSeleccionHeroe } from "./SeleccionContext";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { useCatalogo } from "./useCatalogo";
@@ -16,23 +22,57 @@ type CatalogoPanelProps = {
   onReclutar: (heroe: Heroe) => void;
 };
 
+function leerFiltrosURL() {
+  const parametros = new URLSearchParams(window.location.search);
+  const nombre = parametros.get("nombre") ?? "";
+  const rol = parametros.get("rol") ?? "";
+  return { nombre: nombre.length <= 80 ? nombre : "", rol: rol.length <= 60 ? rol : "" };
+}
+
 function CatalogoPanel({ url, onCatalogo, onReclutar }: CatalogoPanelProps) {
   const { estado, reintentar } = useCatalogo(url);
-  const [busqueda, setBusqueda] = useState("");
+  const [busqueda, setBusqueda] = useState(() => leerFiltrosURL().nombre);
+  const [rolFiltro, setRolFiltro] = useState(() => leerFiltrosURL().rol);
 
   useEffect(() => {
     if (estado.estado === "exito") onCatalogo(estado.datos);
   }, [estado, onCatalogo]);
 
-  if (estado.estado === "cargando") return <p role="status">Buscando héroes…</p>;
-  if (estado.estado === "error") return <div role="alert"><p>{estado.mensaje}</p><button onClick={reintentar}>Reintentar</button></div>;
+  useEffect(() => {
+    function sincronizarDesdeURL() {
+      const filtros = leerFiltrosURL();
+      setBusqueda(filtros.nombre);
+      setRolFiltro(filtros.rol);
+    }
+    window.addEventListener("popstate", sincronizarDesdeURL);
+    return () => window.removeEventListener("popstate", sincronizarDesdeURL);
+  }, []);
 
-  const heroesVisibles = filtrarHeroes(estado.datos, busqueda);
+  if (estado.estado === "cargando") return <EstadoCatalogo estado="cargando" heroes={[]} onReintentar={reintentar} onSeleccionar={() => {}} />;
+  if (estado.estado === "error") return <EstadoCatalogo estado="error" heroes={[]} error={estado.mensaje} onReintentar={reintentar} onSeleccionar={() => {}} />;
+
+  const heroesVisibles = filtrarHeroes(estado.datos, busqueda).filter(heroe => !rolFiltro || heroe.rol === rolFiltro);
+  const roles = [...new Set(estado.datos.map(heroe => heroe.rol))];
+
+  function aplicarFiltros({ nombre, rol }: ValoresFiltros) {
+    const query = serializarFiltros(nombre, rol);
+    window.history.pushState(null, "", `${window.location.pathname}?${query}${window.location.hash}`);
+    setBusqueda(nombre);
+    setRolFiltro(rol);
+  }
+
   return <>
     <h2>{estado.datos.length} héroes disponibles</h2>
-    <label htmlFor="buscar-heroe">Buscar héroe</label>
-    <input id="buscar-heroe" type="search" value={busqueda} onChange={evento => setBusqueda(evento.currentTarget.value)} placeholder="Ej. Bruma" />
-    {heroesVisibles.length === 0 ? <p>No hay héroes que coincidan con la búsqueda.</p> : null}
+    <FiltrosCatalogo nombre={busqueda} rol={rolFiltro} roles={roles} onAplicar={aplicarFiltros} />
+    <EstadoCatalogo
+      estado="listo"
+      heroes={heroesVisibles}
+      onReintentar={reintentar}
+      onSeleccionar={id => {
+        const seleccionado = estado.datos.find(heroe => heroe.id === id);
+        if (seleccionado) onReclutar(seleccionado);
+      }}
+    />
     <div className="catalogo">{heroesVisibles.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={onReclutar} />)}</div>
   </>;
 }
@@ -43,6 +83,7 @@ function AppContenido() {
   const [catalogoMontado, setCatalogoMontado] = useState(true);
   const [mensajeEquipo, setMensajeEquipo] = useState("");
   const [etiquetaMision, setEtiquetaMision] = useState<{ nombre: string; presupuesto: number } | null>(null);
+  const [dialogoAbierto, setDialogoAbierto] = useState(false);
   const { heroe, seleccionar } = useSeleccionHeroe();
   const equipo = equipoIds.map(id => heroes.find(actual => actual.id === id)).filter((actual): actual is Heroe => actual !== undefined);
   const resumenEquipo = resumirEquipo(equipo);
@@ -68,19 +109,26 @@ function AppContenido() {
 
   return <main>
     <header><p>RETO 04 / MI LABORATORIO</p><h1>NEXO</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
-    <button type="button" onClick={() => setCatalogoMontado(montado => !montado)}>
-      {catalogoMontado ? "Desmontar catálogo" : "Montar catálogo"}
-    </button>
-    {heroe && <p role="status">Héroe seleccionado: <strong>{heroe.nombre}</strong></p>}
-    <section aria-label="Resumen del equipo">
+    <nav className="acciones-principales" aria-label="Acciones del laboratorio">
+      <button type="button" onClick={() => setCatalogoMontado(montado => !montado)}>
+        {catalogoMontado ? "Desmontar catálogo" : "Montar catálogo"}
+      </button>
+      <button type="button" className="boton-secundario" onClick={() => setDialogoAbierto(true)}>Ayuda de uso</button>
+    </nav>
+    <Dialogo abierto={dialogoAbierto} titulo="Cómo usar el catálogo" onCerrar={() => setDialogoAbierto(false)}>
+      <p>Usa los filtros para encontrar héroes. Los controles, botones y diálogo se pueden manejar con teclado. Pulsa Escape para cerrar esta ventana.</p>
+    </Dialogo>
+    {heroe && <Aviso tipo="estado">Héroe seleccionado: <strong>{heroe.nombre}</strong></Aviso>}
+    <section className="panel-equipo" aria-label="Resumen del equipo">
       <h2>Equipo: {equipo.length} héroes</h2>
       <p>Coste: {sumarCreditos(...equipo.map(integrante => integrante.coste))} créditos · Potencia: {resumenEquipo.potencia}</p>
       <p>Roles: {resumenEquipo.roles.length ? resumenEquipo.roles.join(", ") : "Sin roles"}</p>
-      {mensajeEquipo && <p role="status">{mensajeEquipo}</p>}
+      {equipo.length === 0 && <Aviso tipo="informacion">Aún no has reclutado héroes.</Aviso>}
+      {mensajeEquipo && <Aviso tipo="informacion">{mensajeEquipo}</Aviso>}
       {equipo.map(integrante => <button key={integrante.id} type="button" onClick={() => dispatch({ tipo: "retirar", id: integrante.id })}>Retirar {integrante.nombre}</button>)}
       {equipo.length > 0 && <button type="button" onClick={() => dispatch({ tipo: "vaciar" })}>Vaciar equipo</button>}
     </section>
-    <section aria-label="Demostración de carga dinámica">
+    <section className="panel-mision" aria-label="Demostración de carga dinámica">
       <h2>Información de misión</h2>
       <button type="button" onClick={() => void cargarEtiquetaMision()}>Cargar ejemplo de misión</button>
       {etiquetaMision && <p role="status">{etiquetaMision.nombre} · Presupuesto: {etiquetaMision.presupuesto}</p>}

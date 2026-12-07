@@ -16,7 +16,7 @@ export function TarjetaHeroe({ heroe, onReclutar }: TarjetaHeroeProps) {
     : undefined;
 
   return (
-    <article>
+    <article className="tarjeta-heroe">
       {heroe.arte && (
         <div className="retrato" role="img" aria-label={`Retrato de ${heroe.nombre}`} style={estiloRetrato} />
       )}

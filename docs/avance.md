@@ -63,30 +63,46 @@ Evidencia: se hizo la validacion en la pagina y pues se comprobo que si funciona
 
 ## 11. Formatos de intercambio
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
-Evidencia: sin registrar
+Pruebas del navegador: superadas
+Verificación local declarada: sí
+Evidencia: al darle click en aplicar filtros, se poinen los datos en la URL
 
 ## 12. Componentes UI modernos
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
-Evidencia: 
+Pruebas del navegador: superadas
+Verificación local declarada: sí
+Evidencia: export type Props = {
+  estado: "cargando" | "error" | "listo";
+  heroes: { id: number; nombre: string }[];
+  error?: string;
+  onReintentar: () => void;
+  onSeleccionar: (id: number) => void;
+};
 
-Borrador conservado de la versión anterior:
-import { useRef } from "react";
+export function EstadoCatalogo(props: Props) {
+  if (props.estado === "cargando") {
+    return <p role="status">Buscando héroes…</p>;
+  }
 
-export function Dialogo({ titulo, descripcion }: { titulo: string; descripcion: string }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  return <>
-    <button onClick={() => ref.current?.showModal()}>Ver misión</button>
-    <dialog ref={ref} aria-label={titulo}>
-      <h2>{titulo}</h2><p>{descripcion}</p>
-      <form method="dialog"><button>Cerrar</button></form>
-    </dialog>
-  </>;
+  if (props.estado === "error") {
+    return <div role="alert">
+      <p>{props.error ?? "No se pudo cargar el catálogo."}</p>
+      <button type="button" onClick={props.onReintentar}>Reintentar</button>
+    </div>;
+  }
+
+  if (props.heroes.length === 0) {
+    return <p>Sin héroes</p>;
+  }
+
+  return <ul aria-label="Héroes del catálogo">
+    {props.heroes.map(heroe => (
+      <li key={heroe.id}>
+        <button type="button" onClick={() => props.onSeleccionar(heroe.id)}>{heroe.nombre}</button>
+      </li>
+    ))}
+  </ul>;
 }
-
 
 ## 13. Tooling y flujo de desarrollo
 

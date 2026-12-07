@@ -1,0 +1,25 @@
+:root {
+  color-scheme: dark;
+  --color-fondo: #0c181a;
+  --color-superficie: #172c2e;
+  --color-superficie-elevada: #20393b;
+  --color-texto: #f2f7f1;
+  --color-texto-suave: #c8d8d2;
+  --color-acento: #d4f28b;
+  --color-acento-texto: #10201b;
+  --color-borde: #496361;
+  --color-error: #ffb4a9;
+  --color-error-fondo: #3b1e1c;
+  --ancho-contenido: 1200px;
+  --espacio-1: 0.25rem;
+  --espacio-2: 0.5rem;
+  --espacio-3: 0.75rem;
+  --espacio-4: 1rem;
+  --espacio-6: 1.5rem;
+  --espacio-8: 2rem;
+  --espacio-12: 3rem;
+  --radio-control: 0.6rem;
+  --radio-tarjeta: 1rem;
+  --sombra-tarjeta: 0 14px 36px rgb(0 0 0 / 18%);
+  --anillo-foco: 0 0 0 3px var(--color-fondo), 0 0 0 6px var(--color-acento);
+}
