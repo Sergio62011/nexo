@@ -38,9 +38,10 @@ Evidencia: se rechazan duplicados y  quinto heroe, se muestran mensajes en la ui
 
 ## 7. JavaScript moderno
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
-Evidencia: sin registrar
+Pruebas del navegador: superadas
+Verificación local declarada: sí
+Evidencia: en la interfaz se añadio el boton que carga la mision y se muestra el mensaje corrrectamente
+
 
 ## 8. Funciones síncronas y asíncronas
 
