@@ -17,6 +17,7 @@
     "labs/vite/src",
     "packages/dominio",
     "tests/equipo.contrato.ts",
-    "tests/equipo.test.ts"
+    "tests/equipo.test.ts",
+    "tests/heroe.test.tsx"
   ]
 }

@@ -183,20 +183,20 @@ export function probarReducer(reducer: ReducerEquipo): boolean {
 
 ## 15. Meta-frameworks
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
+Pruebas del navegador: superadas
+Verificación local declarada: sí
 Evidencia: 
 
 Borrador conservado de la versión anterior:
 export default function Loading() {
   return <p role="status">Cargando central de operaciones…</p>;
 }
-
+al verificar en next, funciona cuando no existe una ruta valida y demas
 
 ## 16. Arquitecturas de rendering
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
+Pruebas del navegador: superadas
+Verificación local declarada: sí
 Evidencia: 
 
 Borrador conservado de la versión anterior:
@@ -208,12 +208,12 @@ export default async function CatalogoPage() {
   const datos = await respuesta.json();
   return <main><h1>Catálogo</h1><p>{datos.heroes.length} héroes disponibles</p></main>;
 }
-
+en la interfaz el catalogo muestra los nombres filtrables, cada héroe enlaza a su ruta dinámica
 
 ## 17. Servicios web
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
+Pruebas del navegador: superadas
+Verificación local declarada: sí
 Evidencia: 
 
 Borrador conservado de la versión anterior:
@@ -230,6 +230,7 @@ Métodos y estados observados en Network:
 Datos que nunca deben llegar al navegador:
 
 Origen permitido y configuración CORS:
+fnciona, mientras se hace la peticion a la api se muestra un mensaje de cargando 
 
 
 ## 18. REST API
