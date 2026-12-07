@@ -45,9 +45,9 @@ Evidencia: en la interfaz se añadio el boton que carga la mision y se muestra e
 
 ## 8. Funciones síncronas y asíncronas
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
-Evidencia: sin registrar
+Pruebas del navegador: superadas
+Verificación local declarada: sí
+Evidencia: comprobado
 
 ## 9. Hooks desde cero
 

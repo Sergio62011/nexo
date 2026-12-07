@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { validarCatalogo } from "../../../packages/dominio/catalogo";
+import { cargarJSON } from "../../../packages/dominio/cargar";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
@@ -47,12 +48,8 @@ export function App() {
         if (usarFixtureInvalido) {
           datos = catalogoFixture;
         } else {
-          const respuesta = await fetch(
-            (import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo",
-            { signal: controller.signal },
-          );
-          if (!respuesta.ok) throw new Error("No pudimos cargar los héroes");
-          datos = await respuesta.json();
+          const url = (import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo";
+          datos = await cargarJSON<unknown>(url, controller.signal);
         }
 
         const heroes = validarCatalogo(datos);
