@@ -52,8 +52,8 @@ Evidencia: comprobado
 ## 9. Hooks desde cero
 
 Pruebas del navegador: no disponibles
-Verificación local declarada: pendiente
-Evidencia: sin registrar
+Verificación local declarada: sí
+Evidencia: se cancela al darle desmontar en la interfaz, aoarece en red en el inspector de codigo
 
 ## 10. Gestión de estado global
 

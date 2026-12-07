@@ -1,5 +1,5 @@
 {
-  "activo": 7,
+  "activo": 8,
   "codigos": [
     "# Instalación de NEXO\n\nGestor elegido: npm\nMotivo: \n\nInstalación reproducible con npm: npm ci\nEquivalente en pnpm: pnpm install --frozen-lockfile\nEquivalente en Yarn moderno: yarn install --immutable\n\nVersión de Node utilizada: \n",
     "import type { Heroe } from \"../../../packages/dominio/tipos\";\n\nexport function TarjetaHeroe({ heroe, onReclutar }: { heroe: Heroe; onReclutar: (heroe: Heroe) => void }) {\n  return <article>\n    <h2>{heroe.nombre}</h2>\n    <p>{heroe.rol} · {heroe.coste} créditos</p>\n    <button onClick={() => onReclutar(heroe)}>Reclutar</button>\n  </article>;\n}\n",
@@ -9,7 +9,7 @@
     "import type { Heroe } from \"./tipos\";\n\nexport function reclutar(equipo: Heroe[], heroe: Heroe): Heroe[] {\n  if (equipo.length >= 4 || equipo.some(integrante => integrante.id === heroe.id)) {\n    return equipo;\n  }\n  return [...equipo, heroe];\n}\n\nexport function sumarCreditos(...costes: number[]): number {\n  return costes.reduce((total, coste) => total + coste, 0);\n}",
     "export function etiquetaMision(mision?: { nombre?: string | null; presupuesto?: number | null }) {\n  const { nombre, presupuesto } = mision ?? {};\n  return {\n    nombre: nombre ?? \"Sin misión\",\n    presupuesto: presupuesto ?? 100,\n  };\n}\n",
     "export async function cargarJSON<T>(url: string, signal?: AbortSignal): Promise<T> {\n  const respuesta = await fetch(url, { signal });\n  if (!respuesta.ok) {\n    throw new Error(`Error HTTP ${respuesta.status}: no se pudo cargar ${url}`);\n  }\n  return (await respuesta.json()) as T;\n}",
-    "import { useEffect, useState } from \"react\";\nimport { cargarJSON } from \"../../../packages/dominio/cargar\";\nimport type { Heroe } from \"../../../packages/dominio/tipos\";\n\nexport function useCatalogo(url: string) {\n  const [heroes, setHeroes] = useState<Heroe[]>([]);\n  const [error, setError] = useState(\"\");\n  useEffect(() => {\n    const controller = new AbortController();\n    setError(\"\");\n    setHeroes([]);\n    cargarJSON<{ heroes: Heroe[] }>(url, controller.signal)\n      .then(datos => setHeroes(datos.heroes))\n      .catch(e => { if (!controller.signal.aborted) setError(String(e)); });\n    return () => controller.abort();\n  }, [url]);\n  return { heroes, error };\n}\n",
+    "import { useEffect, useState } from \"react\";\nimport { validarCatalogo } from \"../../../packages/dominio/catalogo\";\nimport { cargarJSON } from \"../../../packages/dominio/cargar\";\nimport type { EstadoCarga } from \"../../../packages/dominio/estado\";\nimport type { Heroe } from \"../../../packages/dominio/tipos\";\nimport catalogoFixture from \"./catalogo.fixture.json\";\n\nexport function useCatalogo(url: string) {\n  const [estado, setEstado] = useState<EstadoCarga<Heroe[]>>({ estado: \"cargando\" });\n  const [intento, setIntento] = useState(0);\n\n  useEffect(() => {\n    const controller = new AbortController();\n    setEstado({ estado: \"cargando\" });\n\n    async function cargar() {\n      try {\n        const datos: unknown = new URLSearchParams(window.location.search).has(\"fixture-invalido\")\n          ? catalogoFixture\n          : await cargarJSON<unknown>(url, controller.signal);\n        const heroes = validarCatalogo(datos);\n        if (!controller.signal.aborted) setEstado({ estado: \"exito\", datos: heroes });\n      } catch (error: unknown) {\n        if (controller.signal.aborted) return;\n        setEstado({\n          estado: \"error\",\n          mensaje: error instanceof Error ? error.message : \"Ocurrió un error inesperado\",\n        });\n      }\n    }\n\n    void cargar();\n    return () => controller.abort();\n  }, [url, intento]);\n\n  return { estado, reintentar: () => setIntento(n => n + 1) };\n}\n",
     "export type Accion = { tipo: \"añadir\"; id: number } | { tipo: \"retirar\"; id: number } | { tipo: \"vaciar\" };\n\nexport function equipoReducer(estado: number[], accion: Accion): number[] {\n  return estado;\n}\n",
     "export function serializarFiltros(nombre: string, rol: string): string {\n  return \"\";\n}\n",
     "import React from \"react\";\nexport type Props = { estado: \"cargando\" | \"error\" | \"listo\"; heroes: {id:number; nombre:string}[]; error?:string; onReintentar:()=>void; onSeleccionar:(id:number)=>void };\nexport function EstadoCatalogo(props: Props) {\n  throw new Error(\"Implementa esta función\");\n}\n",
@@ -47,7 +47,7 @@
     "se rechazan duplicados y  quinto heroe, se muestran mensajes en la ui para los 2 casos",
     "en la interfaz se añadio el boton que carga la mision y se muestra el mensaje corrrectamente\n",
     "comprobado",
-    "",
+    "se cancela al darle desmontar en la interfaz, aoarece en red en el inspector de codigo",
     "",
     "",
     "\n\nBorrador conservado de la versión anterior:\nimport { useRef } from \"react\";\n\nexport function Dialogo({ titulo, descripcion }: { titulo: string; descripcion: string }) {\n  const ref = useRef<HTMLDialogElement>(null);\n  return <>\n    <button onClick={() => ref.current?.showModal()}>Ver misión</button>\n    <dialog ref={ref} aria-label={titulo}>\n      <h2>{titulo}</h2><p>{descripcion}</p>\n      <form method=\"dialog\"><button>Cerrar</button></form>\n    </dialog>\n  </>;\n}\n",
@@ -85,7 +85,7 @@
     true,
     true,
     true,
-    false,
+    true,
     false,
     false,
     false,
