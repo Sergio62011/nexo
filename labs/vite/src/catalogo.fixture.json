@@ -1,0 +1,13 @@
+{
+  "heroes": [
+    {
+      "id": 1,
+      "nombre": "Centella",
+      "rol": "Exploradora",
+      "coste": "120",
+      "fuerza": 8,
+      "inteligencia": 7,
+      "velocidad": 10
+    }
+  ]
+}

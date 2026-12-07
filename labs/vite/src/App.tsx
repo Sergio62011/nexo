@@ -1,30 +1,60 @@
 import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
+import { validarCatalogo } from "../../../packages/dominio/catalogo";
+import type { EstadoCarga } from "../../../packages/dominio/estado";
+import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import catalogoFixture from "./catalogo.fixture.json";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
 export function App() {
-  const [heroes, setHeroes] = useState<Heroe[]>([]);
-  const [error, setError] = useState("");
-  const [cargando, setCargando] = useState(true);
+  const [catalogo, setCatalogo] = useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
   const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(null);
+  const [busqueda, setBusqueda] = useState("");
+
   useEffect(() => {
     const controller = new AbortController();
-    setCargando(true);
-    setError("");
-    fetch((import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo", { signal: controller.signal })
-      .then(r => { if (!r.ok) throw new Error("No pudimos cargar los héroes"); return r.json(); })
-      .then(datos => { if (!Array.isArray(datos.heroes)) throw new Error("Catálogo inválido"); setHeroes(datos.heroes); })
-      .catch(e => { if (!controller.signal.aborted) setError(String(e)); })
-      .finally(() => { if (!controller.signal.aborted) setCargando(false); });
+    setCatalogo({ estado: "cargando" });
+
+    async function cargarCatalogo() {
+      try {
+        const usarFixtureInvalido = new URLSearchParams(window.location.search).has("fixture-invalido");
+        let datos: unknown;
+        if (usarFixtureInvalido) {
+          datos = catalogoFixture;
+        } else {
+          const respuesta = await fetch(
+            (import.meta.env.VITE_API_URL || "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo",
+            { signal: controller.signal },
+          );
+          if (!respuesta.ok) throw new Error("No pudimos cargar los héroes");
+          datos = await respuesta.json();
+        }
+
+        const heroes = validarCatalogo(datos);
+        if (!controller.signal.aborted) setCatalogo({ estado: "exito", datos: heroes });
+      } catch (error: unknown) {
+        if (controller.signal.aborted) return;
+        const mensaje = error instanceof Error ? error.message : "Ocurrió un error inesperado";
+        setCatalogo({ estado: "error", mensaje });
+      }
+    }
+
+    void cargarCatalogo();
     return () => controller.abort();
   }, [intento]);
+
   return <main>
     <header><p>RETO 04 / MI LABORATORIO</p><h1>NEXO</h1><p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p></header>
-    {cargando ? <p role="status">Buscando héroes…</p> : error ? <div role="alert"><p>{error}</p><button onClick={() => setIntento(n => n + 1)}>Reintentar</button></div> : <>
-      <h2>{heroes.length} héroes disponibles</h2>
+    {catalogo.estado === "cargando" ? <p role="status">Buscando héroes…</p> : null}
+    {catalogo.estado === "error" ? <div role="alert"><p>{catalogo.mensaje}</p><button onClick={() => setIntento(n => n + 1)}>Reintentar</button></div> : null}
+    {catalogo.estado === "exito" ? <>
+      <h2>{catalogo.datos.length} héroes disponibles</h2>
       {heroeSeleccionado && <p role="status">Héroe seleccionado: <strong>{heroeSeleccionado.nombre}</strong></p>}
-      <div className="catalogo">{heroes.map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={setHeroeSeleccionado} />)}</div>
-    </>}
+      <label htmlFor="buscar-heroe">Buscar héroe</label>
+      <input id="buscar-heroe" type="search" value={busqueda} onChange={evento => setBusqueda(evento.currentTarget.value)} placeholder="Ej. Bruma" />
+      {filtrarHeroes(catalogo.datos, busqueda).length === 0 ? <p>No hay héroes que coincidan con la búsqueda.</p> : null}
+      <div className="catalogo">{filtrarHeroes(catalogo.datos, busqueda).map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={setHeroeSeleccionado} />)}</div>
+    </> : null}
   </main>;
 }

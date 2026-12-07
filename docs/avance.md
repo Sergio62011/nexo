@@ -9,20 +9,20 @@ Evidencia: npm i, luego npm ci
 ## 2. Primer proyecto React y Vite
 
 Pruebas del navegador: no disponibles
-Verificación local declarada: pendiente
-Evidencia: sin registrar
+Verificación local declarada: sí
+Evidencia: al darle reclutar a un heroe, aparece su nombre con heroe seleccionado
 
 ## 3. TypeScript profundizado
 
 Pruebas del navegador: no disponibles
-Verificación local declarada: pendiente
-Evidencia: sin registrar
+Verificación local declarada: sí
+Evidencia: Probe catalogoco invalido en http://localhost:5173/?fixture-invalido y mostro la pagina de error
 
 ## 4. Funciones flecha y anónimas
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
-Evidencia: sin registrar
+Pruebas del navegador: superadas
+Verificación local declarada: sí
+Evidencia: en mi proyecto lo probe con los 3 casos, ademas busque varios heroes para ver que si funcionara
 
 ## 5. Recorrer arrays y objetos
 

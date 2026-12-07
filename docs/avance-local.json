@@ -1,10 +1,10 @@
 {
-  "activo": 0,
+  "activo": 3,
   "codigos": [
     "# Instalación de NEXO\n\nGestor elegido: npm\nMotivo: \n\nInstalación reproducible con npm: npm ci\nEquivalente en pnpm: pnpm install --frozen-lockfile\nEquivalente en Yarn moderno: yarn install --immutable\n\nVersión de Node utilizada: \n",
     "import type { Heroe } from \"../../../packages/dominio/tipos\";\n\nexport function TarjetaHeroe({ heroe, onReclutar }: { heroe: Heroe; onReclutar: (heroe: Heroe) => void }) {\n  return <article>\n    <h2>{heroe.nombre}</h2>\n    <p>{heroe.rol} · {heroe.coste} créditos</p>\n    <button onClick={() => onReclutar(heroe)}>Reclutar</button>\n  </article>;\n}\n",
     "export type EstadoCarga<T> =\n  | { estado: \"cargando\" }\n  | { estado: \"error\"; mensaje: string }\n  | { estado: \"listo\"; datos: T };\n\nexport function esObjeto(valor: unknown): valor is Record<string, unknown> {\n  return typeof valor === \"object\" && valor !== null;\n}\n",
-    "import type { Heroe } from \"./tipos\";\n\nexport const filtrarHeroes = (heroes: Heroe[], texto: string): Heroe[] => {\n  throw new Error(\"Completa el filtro por nombre, sin distinguir mayúsculas\");\n};\n",
+    "import type { Heroe } from \"./tipos\";\n\nexport const filtrarHeroes = (heroes: Heroe[], texto: string): Heroe[] => {\n  const consulta = texto.trim().toLocaleLowerCase();\n  if (consulta === \"\") return heroes;\n\n  return heroes.filter(heroe => heroe.nombre.toLocaleLowerCase().includes(consulta));\n};",
     "import type { Heroe } from \"./tipos\";\n\nexport function resumirEquipo(equipo: Heroe[]) {\n  return { coste: 0, potencia: 0, roles: [] as string[] };\n}\n",
     "import type { Heroe } from \"./tipos\";\n\nexport function reclutar(equipo: Heroe[], heroe: Heroe): Heroe[] {\n  throw new Error(\"Completa: máximo 4 héroes distintos, sin mutar equipo\");\n}\n\nexport function sumarCreditos(...costes: number[]): number {\n  return 0;\n}\n",
     "export function etiquetaMision(mision?: { nombre?: string | null; presupuesto?: number | null }) {\n  return { nombre: \"\", presupuesto: 0 };\n}\n",
@@ -40,9 +40,9 @@
   ],
   "evidencias": [
     "npm i, luego npm ci",
-    "",
-    "",
-    "",
+    "al darle reclutar a un heroe, aparece su nombre con heroe seleccionado",
+    "Probe catalogoco invalido en http://localhost:5173/?fixture-invalido y mostro la pagina de error",
+    "en mi proyecto lo probe con los 3 casos, ademas busque varios heroes para ver que si funcionara",
     "",
     "",
     "",
@@ -78,9 +78,9 @@
   ],
   "locales": [
     true,
-    false,
-    false,
-    false,
+    true,
+    true,
+    true,
     false,
     false,
     false,
