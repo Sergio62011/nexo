@@ -9,8 +9,9 @@ export function equipoReducer(estado: number[], accion: Accion): number[] {
       if (estado.length >= 4 || estado.includes(accion.id)) return estado;
       return [...estado, accion.id];
     case "retirar":
+      if (!estado.includes(accion.id)) return estado;
       return estado.filter(id => id !== accion.id);
     case "vaciar":
-      return [];
+      return estado.length === 0 ? estado : [];
   }
 }

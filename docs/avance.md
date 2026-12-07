@@ -57,9 +57,9 @@ Evidencia: se cancela al darle desmontar en la interfaz, aoarece en red en el in
 
 ## 10. Gestión de estado global
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
-Evidencia: sin registrar
+Pruebas del navegador: superadas
+Verificación local declarada: sí
+Evidencia: se hizo la validacion en la pagina y pues se comprobo que si funciona
 
 ## 11. Formatos de intercambio
 
