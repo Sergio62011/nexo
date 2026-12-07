@@ -4,4 +4,8 @@ import { App } from "./App";
 import "../../../packages/estilos/tokens.css";
 import "./style.css";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(<React.StrictMode><App /></React.StrictMode>);
+ReactDOM.createRoot(document.getElementById("root")!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+);

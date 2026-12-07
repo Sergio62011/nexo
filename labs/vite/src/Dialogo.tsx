@@ -18,13 +18,23 @@ export function Dialogo({ abierto, titulo, onCerrar, children }: DialogoProps) {
     if (!abierto && dialogo.open) dialogo.close();
   }, [abierto]);
 
-  return <dialog ref={referencia} className="dialogo" aria-labelledby={tituloId} onClose={onCerrar} onClick={evento => {
-    if (evento.target === referencia.current) onCerrar();
-  }}>
-    <div className="dialogo__contenido">
-      <h2 id={tituloId}>{titulo}</h2>
-      {children}
-      <button type="button" onClick={onCerrar}>Cerrar</button>
-    </div>
-  </dialog>;
+  return (
+    <dialog
+      ref={referencia}
+      className="dialogo"
+      aria-labelledby={tituloId}
+      onClose={onCerrar}
+      onClick={(evento) => {
+        if (evento.target === referencia.current) onCerrar();
+      }}
+    >
+      <div className="dialogo__contenido">
+        <h2 id={tituloId}>{titulo}</h2>
+        {children}
+        <button type="button" onClick={onCerrar}>
+          Cerrar
+        </button>
+      </div>
+    </dialog>
+  );
 }

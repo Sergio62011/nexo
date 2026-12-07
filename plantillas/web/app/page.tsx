@@ -19,10 +19,12 @@ export default function Campana() {
         <Pendiente pasos={[16, 7, 5]} titulo="Tarjetas de misión">
           Carga las misiones en el servidor con cargarCatalogoServidor(API_NEXO) (paso 16) y muestra
           una tarjeta por misión: nombre, presupuesto, objetivo y roles requeridos (pasos 5 y 7).
-          Cada tarjeta enlaza a /formacion/[id]. Agrega app/loading.tsx y app/error.tsx con reintento.
+          Cada tarjeta enlaza a /formacion/[id]. Agrega app/loading.tsx y app/error.tsx con
+          reintento.
         </Pendiente>
         <p>
-          Mientras tanto puedes navegar a la <Link href="/formacion/1">formación de la misión 1</Link>.
+          Mientras tanto puedes navegar a la{" "}
+          <Link href="/formacion/1">formación de la misión 1</Link>.
         </p>
       </section>
     </main>

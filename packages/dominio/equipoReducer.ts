@@ -1,7 +1,5 @@
 export type Accion =
-  | { tipo: "añadir"; id: number }
-  | { tipo: "retirar"; id: number }
-  | { tipo: "vaciar" };
+  { tipo: "añadir"; id: number } | { tipo: "retirar"; id: number } | { tipo: "vaciar" };
 
 export function equipoReducer(estado: number[], accion: Accion): number[] {
   switch (accion.tipo) {
@@ -10,7 +8,7 @@ export function equipoReducer(estado: number[], accion: Accion): number[] {
       return [...estado, accion.id];
     case "retirar":
       if (!estado.includes(accion.id)) return estado;
-      return estado.filter(id => id !== accion.id);
+      return estado.filter((id) => id !== accion.id);
     case "vaciar":
       return estado.length === 0 ? estado : [];
   }

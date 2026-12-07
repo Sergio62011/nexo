@@ -6,5 +6,9 @@ type AvisoProps = {
 };
 
 export function Aviso({ tipo, children }: AvisoProps) {
-  return <div className={`aviso aviso--${tipo}`} role={tipo === "error" ? "alert" : "status"}>{children}</div>;
+  return (
+    <div className={`aviso aviso--${tipo}`} role={tipo === "error" ? "alert" : "status"}>
+      {children}
+    </div>
+  );
 }

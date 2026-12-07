@@ -7,7 +7,7 @@ export function resumirEquipo(equipo: Heroe[]) {
     0,
   );
   const potencia = Math.round(sumaEstadisticas / 3);
-  const roles = [...new Set(equipo.map(heroe => heroe.rol))];
+  const roles = [...new Set(equipo.map((heroe) => heroe.rol))];
 
   return { coste, potencia, roles };
 }

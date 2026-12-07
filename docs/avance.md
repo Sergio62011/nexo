@@ -106,15 +106,42 @@ export function EstadoCatalogo(props: Props) {
 
 ## 13. Tooling y flujo de desarrollo
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
-Evidencia: 
-
-Borrador conservado de la versión anterior:
-{
-  "semi": true,
-  "singleQuote": false,
-  "tabWidth": 2
+Pruebas del navegador: superadas
+Verificación local declarada: sí
+Evidencia: {
+  "name": "nexo-taller",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config labs/vite/vite.config.ts",
+    "build": "npm run typecheck && vite build --config labs/vite/vite.config.ts",
+    "preview": "vite preview --config labs/vite/vite.config.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "6.3.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "5.6.3",
+    "typescript-eslint": "^8.75.0",
+    "vite": "8.4.0",
+    "vitest": "^5.1.2"
+  }
 }
 
 

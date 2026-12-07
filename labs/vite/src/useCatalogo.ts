@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { validarCatalogo } from "../../../packages/dominio/catalogo";
-import { cargarJSON } from "../../../packages/dominio/cargar";
-import type { EstadoCarga } from "../../../packages/dominio/estado";
-import type { Heroe } from "../../../packages/dominio/tipos";
+import { validarCatalogo } from "@dominio/catalogo";
+import { cargarJSON } from "@dominio/cargar";
+import type { EstadoCarga } from "@dominio/estado";
+import type { Heroe } from "@dominio/tipos";
 import catalogoFixture from "./catalogo.fixture.json";
 
 export function useCatalogo(url: string) {
@@ -11,7 +11,6 @@ export function useCatalogo(url: string) {
 
   useEffect(() => {
     const controller = new AbortController();
-    setEstado({ estado: "cargando" });
 
     async function cargar() {
       try {
@@ -33,5 +32,10 @@ export function useCatalogo(url: string) {
     return () => controller.abort();
   }, [url, intento]);
 
-  return { estado, reintentar: () => setIntento(n => n + 1) };
+  function reintentar() {
+    setEstado({ estado: "cargando" });
+    setIntento((n) => n + 1);
+  }
+
+  return { estado, reintentar };
 }

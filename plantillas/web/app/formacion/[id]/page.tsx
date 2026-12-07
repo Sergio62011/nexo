@@ -27,7 +27,7 @@ export default async function Formacion({ params }: Props) {
           <FiltrosCatalogo />
           <Pendiente pasos={[17, 25]} titulo="Héroes para reclutar">
             Reutiliza la lista del catálogo con TarjetaHeroe. El botón Reclutar despacha
-            {" { tipo: \"añadir\", id } "} y marca la tarjeta como seleccionada.
+            {' { tipo: "añadir", id } '} y marca la tarjeta como seleccionada.
           </Pendiente>
         </section>
         <PanelEquipo misionId={misionId} />

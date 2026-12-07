@@ -11,8 +11,8 @@ export default function Catalogo() {
       <FiltrosCatalogo />
       <Pendiente pasos={[16, 17, 25]} titulo="Lista de héroes">
         Carga los 18 héroes (cargarCatalogoServidor o recorriendo las páginas con obtenerHeroes) y
-        dibuja {"heroes.map((heroe) => <TarjetaHeroe key={heroe.id} heroe={heroe} />)"}. Usa la caché
-        del paso 25 para no repetir peticiones.
+        dibuja {"heroes.map((heroe) => <TarjetaHeroe key={heroe.id} heroe={heroe} />)"}. Usa la
+        caché del paso 25 para no repetir peticiones.
       </Pendiente>
     </main>
   );

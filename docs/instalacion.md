@@ -1,7 +1,7 @@
 # Instalación de NEXO
 
 Gestor elegido: npm
-Motivo: 
+Motivo:
 
 Instalación reproducible con npm: npm ci
 Equivalente en pnpm: pnpm install --frozen-lockfile

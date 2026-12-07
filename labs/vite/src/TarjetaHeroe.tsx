@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { Heroe } from "../../../packages/dominio/tipos";
+import type { Heroe } from "@dominio/tipos";
 
 type TarjetaHeroeProps = {
   heroe: Heroe;
@@ -18,18 +18,30 @@ export function TarjetaHeroe({ heroe, onReclutar }: TarjetaHeroeProps) {
   return (
     <article className="tarjeta-heroe">
       {heroe.arte && (
-        <div className="retrato" role="img" aria-label={`Retrato de ${heroe.nombre}`} style={estiloRetrato} />
+        <div
+          className="retrato"
+          role="img"
+          aria-label={`Retrato de ${heroe.nombre}`}
+          style={estiloRetrato}
+        />
       )}
       <div className="ficha">
         <small>{heroe.rol}</small>
         <h3>{heroe.nombre}</h3>
         <p>{heroe.coste} créditos</p>
         <dl className="estadisticas">
-          {(["fuerza", "inteligencia", "velocidad"] as const).map(atributo => (
-            <div key={atributo}><dt>{atributo}</dt><dd>{heroe[atributo]}</dd></div>
+          {(["fuerza", "inteligencia", "velocidad"] as const).map((atributo) => (
+            <div key={atributo}>
+              <dt>{atributo}</dt>
+              <dd>{heroe[atributo]}</dd>
+            </div>
           ))}
         </dl>
-        <button type="button" onClick={() => onReclutar(heroe)} aria-label={`Reclutar a ${heroe.nombre}`}>
+        <button
+          type="button"
+          onClick={() => onReclutar(heroe)}
+          aria-label={`Reclutar a ${heroe.nombre}`}
+        >
           Reclutar
         </button>
       </div>

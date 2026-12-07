@@ -3,9 +3,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 
 type AccionEquipo =
-  | { tipo: "añadir"; id: number }
-  | { tipo: "retirar"; id: number }
-  | { tipo: "vaciar" };
+  { tipo: "añadir"; id: number } | { tipo: "retirar"; id: number } | { tipo: "vaciar" };
 
 type ValorEquipo = {
   ids: number[];
@@ -22,9 +20,7 @@ const EquipoContext = createContext<ValorEquipo | null>(null);
 export function EquipoProveedor({ children }: { children: ReactNode }) {
   const [ids] = useState<number[]>([]);
   return (
-    <EquipoContext.Provider value={{ ids, despachar: () => {} }}>
-      {children}
-    </EquipoContext.Provider>
+    <EquipoContext.Provider value={{ ids, despachar: () => {} }}>{children}</EquipoContext.Provider>
   );
 }
 

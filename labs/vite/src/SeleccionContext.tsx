@@ -1,12 +1,23 @@
-import { createContext, useContext, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
-import type { Heroe } from "../../../packages/dominio/tipos";
+import {
+  createContext,
+  useContext,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from "react";
+import type { Heroe } from "@dominio/tipos";
 
 type Seleccion = { heroe: Heroe | null; seleccionar: Dispatch<SetStateAction<Heroe | null>> };
 const ContextoSeleccion = createContext<Seleccion | null>(null);
 
 export function SeleccionProvider({ children }: { children: ReactNode }) {
   const [heroe, seleccionar] = useState<Heroe | null>(null);
-  return <ContextoSeleccion.Provider value={{ heroe, seleccionar }}>{children}</ContextoSeleccion.Provider>;
+  return (
+    <ContextoSeleccion.Provider value={{ heroe, seleccionar }}>
+      {children}
+    </ContextoSeleccion.Provider>
+  );
 }
 
 export function useSeleccionHeroe() {
