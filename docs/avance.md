@@ -32,9 +32,9 @@ Evidencia: el coste y la potencia cuando no hay ningin heroe es 0, hice comproba
 
 ## 6. Spread y rest
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
-Evidencia: sin registrar
+Pruebas del navegador: superadas
+Verificación local declarada: sí
+Evidencia: se rechazan duplicados y  quinto heroe, se muestran mensajes en la ui para los 2 casos
 
 ## 7. JavaScript moderno
 

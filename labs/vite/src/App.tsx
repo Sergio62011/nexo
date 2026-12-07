@@ -4,6 +4,7 @@ import { validarCatalogo } from "../../../packages/dominio/catalogo";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
+import { reclutar as agregarAlEquipo, sumarCreditos } from "../../../packages/dominio/reclutar";
 import catalogoFixture from "./catalogo.fixture.json";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
@@ -13,11 +14,20 @@ export function App() {
   const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(null);
   const [equipo, setEquipo] = useState<Heroe[]>([]);
   const [busqueda, setBusqueda] = useState("");
+  const [mensajeEquipo, setMensajeEquipo] = useState("");
   const resumenEquipo = resumirEquipo(equipo);
 
   function reclutar(heroe: Heroe) {
+    const nuevoEquipo = agregarAlEquipo(equipo, heroe);
+    if (nuevoEquipo === equipo) {
+      setMensajeEquipo(equipo.some(integrante => integrante.id === heroe.id)
+        ? `${heroe.nombre} ya está en el equipo.`
+        : "El equipo ya tiene cuatro integrantes.");
+      return;
+    }
     setHeroeSeleccionado(heroe);
-    setEquipo(actual => actual.some(integrante => integrante.id === heroe.id) ? actual : [...actual, heroe]);
+    setEquipo(nuevoEquipo);
+    setMensajeEquipo("");
   }
 
   useEffect(() => {
@@ -61,8 +71,9 @@ export function App() {
       {heroeSeleccionado && <p role="status">Héroe seleccionado: <strong>{heroeSeleccionado.nombre}</strong></p>}
       <section aria-label="Resumen del equipo">
         <h2>Equipo: {equipo.length} héroes</h2>
-        <p>Coste: {resumenEquipo.coste} créditos · Potencia: {resumenEquipo.potencia}</p>
+        <p>Coste: {sumarCreditos(...equipo.map(integrante => integrante.coste))} créditos · Potencia: {resumenEquipo.potencia}</p>
         <p>Roles: {resumenEquipo.roles.length ? resumenEquipo.roles.join(", ") : "Sin roles"}</p>
+        {mensajeEquipo && <p role="status">{mensajeEquipo}</p>}
       </section>
       <label htmlFor="buscar-heroe">Buscar héroe</label>
       <input id="buscar-heroe" type="search" value={busqueda} onChange={evento => setBusqueda(evento.currentTarget.value)} placeholder="Ej. Bruma" />
