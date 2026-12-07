@@ -24,6 +24,11 @@ export function TarjetaHeroe({ heroe, onReclutar }: TarjetaHeroeProps) {
         <small>{heroe.rol}</small>
         <h3>{heroe.nombre}</h3>
         <p>{heroe.coste} créditos</p>
+        <dl className="estadisticas">
+          {(["fuerza", "inteligencia", "velocidad"] as const).map(atributo => (
+            <div key={atributo}><dt>{atributo}</dt><dd>{heroe[atributo]}</dd></div>
+          ))}
+        </dl>
         <button type="button" onClick={() => onReclutar(heroe)} aria-label={`Reclutar a ${heroe.nombre}`}>
           Reclutar
         </button>

@@ -3,6 +3,7 @@ import type { Heroe } from "../../../packages/dominio/tipos";
 import { validarCatalogo } from "../../../packages/dominio/catalogo";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import { resumirEquipo } from "../../../packages/dominio/resumir";
 import catalogoFixture from "./catalogo.fixture.json";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
@@ -10,7 +11,14 @@ export function App() {
   const [catalogo, setCatalogo] = useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
   const [intento, setIntento] = useState(0);
   const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(null);
+  const [equipo, setEquipo] = useState<Heroe[]>([]);
   const [busqueda, setBusqueda] = useState("");
+  const resumenEquipo = resumirEquipo(equipo);
+
+  function reclutar(heroe: Heroe) {
+    setHeroeSeleccionado(heroe);
+    setEquipo(actual => actual.some(integrante => integrante.id === heroe.id) ? actual : [...actual, heroe]);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -51,10 +59,15 @@ export function App() {
     {catalogo.estado === "exito" ? <>
       <h2>{catalogo.datos.length} héroes disponibles</h2>
       {heroeSeleccionado && <p role="status">Héroe seleccionado: <strong>{heroeSeleccionado.nombre}</strong></p>}
+      <section aria-label="Resumen del equipo">
+        <h2>Equipo: {equipo.length} héroes</h2>
+        <p>Coste: {resumenEquipo.coste} créditos · Potencia: {resumenEquipo.potencia}</p>
+        <p>Roles: {resumenEquipo.roles.length ? resumenEquipo.roles.join(", ") : "Sin roles"}</p>
+      </section>
       <label htmlFor="buscar-heroe">Buscar héroe</label>
       <input id="buscar-heroe" type="search" value={busqueda} onChange={evento => setBusqueda(evento.currentTarget.value)} placeholder="Ej. Bruma" />
       {filtrarHeroes(catalogo.datos, busqueda).length === 0 ? <p>No hay héroes que coincidan con la búsqueda.</p> : null}
-      <div className="catalogo">{filtrarHeroes(catalogo.datos, busqueda).map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={setHeroeSeleccionado} />)}</div>
+      <div className="catalogo">{filtrarHeroes(catalogo.datos, busqueda).map(heroe => <TarjetaHeroe key={heroe.id} heroe={heroe} onReclutar={reclutar} />)}</div>
     </> : null}
   </main>;
 }

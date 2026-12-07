@@ -26,9 +26,9 @@ Evidencia: en mi proyecto lo probe con los 3 casos, ademas busque varios heroes 
 
 ## 5. Recorrer arrays y objetos
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
-Evidencia: sin registrar
+Pruebas del navegador: superadas
+Verificación local declarada: sí
+Evidencia: el coste y la potencia cuando no hay ningin heroe es 0, hice comprobaciones con varias combinaciones diferentes de heroes y el coste y potencia cambian
 
 ## 6. Spread y rest
 
