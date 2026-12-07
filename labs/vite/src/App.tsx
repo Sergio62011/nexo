@@ -15,7 +15,13 @@ export function App() {
   const [equipo, setEquipo] = useState<Heroe[]>([]);
   const [busqueda, setBusqueda] = useState("");
   const [mensajeEquipo, setMensajeEquipo] = useState("");
+  const [etiquetaMision, setEtiquetaMision] = useState<{ nombre: string; presupuesto: number } | null>(null);
   const resumenEquipo = resumirEquipo(equipo);
+
+  async function cargarEtiquetaMision() {
+    const { etiquetaMision: crearEtiqueta } = await import("../../../packages/dominio/etiqueta");
+    setEtiquetaMision(crearEtiqueta());
+  }
 
   function reclutar(heroe: Heroe) {
     const nuevoEquipo = agregarAlEquipo(equipo, heroe);
@@ -74,6 +80,11 @@ export function App() {
         <p>Coste: {sumarCreditos(...equipo.map(integrante => integrante.coste))} créditos · Potencia: {resumenEquipo.potencia}</p>
         <p>Roles: {resumenEquipo.roles.length ? resumenEquipo.roles.join(", ") : "Sin roles"}</p>
         {mensajeEquipo && <p role="status">{mensajeEquipo}</p>}
+      </section>
+      <section aria-label="Demostración de carga dinámica">
+        <h2>Información de misión</h2>
+        <button type="button" onClick={() => void cargarEtiquetaMision()}>Cargar ejemplo de misión</button>
+        {etiquetaMision && <p role="status">{etiquetaMision.nombre} · Presupuesto: {etiquetaMision.presupuesto}</p>}
       </section>
       <label htmlFor="buscar-heroe">Buscar héroe</label>
       <input id="buscar-heroe" type="search" value={busqueda} onChange={evento => setBusqueda(evento.currentTarget.value)} placeholder="Ej. Bruma" />
