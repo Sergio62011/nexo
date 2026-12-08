@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { obtenerUsuarioActual } from "../lib/autenticacion";
 
 import type { Sesion, Usuario } from "../lib/autenticacion";
@@ -49,15 +57,15 @@ export function SesionProveedor({ children }: { children: ReactNode }) {
     };
   }, [sesion?.token]);
 
-  function guardarSesion(nuevaSesion: Sesion) {
+  const guardarSesion = useCallback((nuevaSesion: Sesion) => {
     revision.current += 1;
     setSesion(nuevaSesion);
-  }
+  }, []);
 
-  function limpiarSesion() {
+  const limpiarSesion = useCallback(() => {
     revision.current += 1;
     setSesion(null);
-  }
+  }, []);
 
   return (
     <SesionContext.Provider value={{ sesion, guardarSesion, limpiarSesion }}>
