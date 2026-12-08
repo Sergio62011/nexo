@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { useSesion } from "../context/sesion";
+import { cerrarSesion } from "../lib/autenticacion";
 
 const enlaces = [
   { href: "/", texto: "Campaña" },
@@ -12,8 +14,38 @@ const enlaces = [
 
 export function Cabecera() {
   const ruta = usePathname();
-  const { sesion } = useSesion();
+  const router = useRouter();
+  const { sesion, limpiarSesion } = useSesion();
+  const [saliendo, setSaliendo] = useState(false);
+  const [errorSalida, setErrorSalida] = useState<string | null>(null);
   const actual = (href: string) => (ruta === href ? "page" : undefined);
+
+  async function salir() {
+    if (!sesion) return;
+    setSaliendo(true);
+    setErrorSalida(null);
+    try {
+      await cerrarSesion(sesion.token);
+      limpiarSesion();
+      router.push("/");
+      router.refresh();
+    } catch (fallo) {
+      if (
+        typeof fallo === "object" &&
+        fallo !== null &&
+        "status" in fallo &&
+        fallo.status === 401
+      ) {
+        limpiarSesion();
+        router.push("/");
+        router.refresh();
+      } else {
+        setErrorSalida(fallo instanceof Error ? fallo.message : "No se pudo cerrar la sesión.");
+      }
+    } finally {
+      setSaliendo(false);
+    }
+  }
 
   return (
     <header className="cabecera-app">
@@ -35,10 +67,13 @@ export function Cabecera() {
       {sesion ? (
         <div className="sesion-app">
           <span>{sesion.usuario.usuario}</span>
-          {/* Paso 19: llama a cerrarSesion(sesion.token) y después a limpiarSesion().
-              Si falla la red, muestra el error y permite reintentar. */}
-          <button type="button" className="boton-primario" disabled>
-            Salir
+          <button
+            type="button"
+            className="boton-primario"
+            disabled={saliendo}
+            onClick={() => void salir()}
+          >
+            {saliendo ? "Saliendo…" : errorSalida ? "Reintentar salida" : "Salir"}
           </button>
         </div>
       ) : (
@@ -46,6 +81,7 @@ export function Cabecera() {
           Ingresar
         </Link>
       )}
+      {errorSalida && <p role="alert">{errorSalida}</p>}
     </header>
   );
 }

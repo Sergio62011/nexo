@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
 import { Pendiente } from "./Pendiente";
-import { crearEquipo } from "../lib/servicios";
+import { crearEquipo } from "../lib/operaciones";
 
 type Props = {
   misionId: number;
@@ -14,7 +14,7 @@ type Props = {
 // Panel lateral de la formación: el equipo actual, sus cifras y el botón para guardar.
 export function PanelEquipo({ misionId }: Props) {
   const { ids } = useEquipo();
-  const { sesion } = useSesion();
+  const { sesion, limpiarSesion } = useSesion();
   const [nombre, setNombre] = useState("");
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,9 +28,18 @@ export function PanelEquipo({ misionId }: Props) {
     setError(null);
     setResultado(null);
     try {
-      const creado = await crearEquipo(sesion.token, { nombre, heroes: ids });
+      const creado = await crearEquipo(sesion.token, { nombre, integrantes: ids });
       setResultado(JSON.stringify(creado));
     } catch (fallo) {
+      if (
+        typeof fallo === "object" &&
+        fallo !== null &&
+        "status" in fallo &&
+        fallo.status === 401
+      ) {
+        limpiarSesion();
+        return;
+      }
       setError(fallo instanceof Error ? fallo.message : "No se pudo guardar el equipo.");
     } finally {
       setCargando(false);

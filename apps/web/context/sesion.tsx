@@ -1,9 +1,10 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { obtenerUsuarioActual } from "../lib/autenticacion";
 
-export type Usuario = { id: number; usuario: string; rol: "operador" | "coordinador" };
-export type Sesion = { token: string; expiraEn: string; usuario: Usuario };
+import type { Sesion, Usuario } from "../lib/autenticacion";
+export type { Sesion, Usuario } from "../lib/autenticacion";
 
 type ValorSesion = {
   sesion: Sesion | null;
@@ -17,10 +18,49 @@ const SesionContext = createContext<ValorSesion | null>(null);
 // ni cookies. Al recargar, la persona vuelve a iniciar sesión (paso 19).
 export function SesionProveedor({ children }: { children: ReactNode }) {
   const [sesion, setSesion] = useState<Sesion | null>(null);
+  const revision = useRef(0);
+
+  useEffect(() => {
+    if (!sesion) return;
+    const token = sesion.token;
+    const revisionActual = ++revision.current;
+    let activa = true;
+
+    void obtenerUsuarioActual(token)
+      .then((usuario) => {
+        if (!activa || revision.current !== revisionActual) return;
+        setSesion((actual) => (actual?.token === token ? { ...actual, usuario } : actual));
+      })
+      .catch((fallo: unknown) => {
+        if (!activa || revision.current !== revisionActual) return;
+        if (
+          typeof fallo === "object" &&
+          fallo !== null &&
+          "status" in fallo &&
+          fallo.status === 401
+        ) {
+          setSesion(null);
+        }
+      });
+
+    return () => {
+      activa = false;
+      if (revision.current === revisionActual) revision.current += 1;
+    };
+  }, [sesion?.token]);
+
+  function guardarSesion(nuevaSesion: Sesion) {
+    revision.current += 1;
+    setSesion(nuevaSesion);
+  }
+
+  function limpiarSesion() {
+    revision.current += 1;
+    setSesion(null);
+  }
+
   return (
-    <SesionContext.Provider
-      value={{ sesion, guardarSesion: setSesion, limpiarSesion: () => setSesion(null) }}
-    >
+    <SesionContext.Provider value={{ sesion, guardarSesion, limpiarSesion }}>
       {children}
     </SesionContext.Provider>
   );

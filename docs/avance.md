@@ -235,8 +235,8 @@ fnciona, mientras se hace la peticion a la api se muestra un mensaje de cargando
 
 ## 18. REST API
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
+Pruebas del navegador: superadas
+Verificación local declarada: sí
 Evidencia: 
 
 Borrador conservado de la versión anterior:
@@ -258,8 +258,8 @@ export async function cargarPaginas<T>(url: string, signal?: AbortSignal): Promi
 
 ## 19. Autenticación y autorización
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
+Pruebas del navegador: superadas
+Verificación local declarada: sí
 Evidencia: 
 
 Borrador conservado de la versión anterior:
@@ -275,7 +275,7 @@ Coordinador → publicar misión válida → éxito
 Cerrar sesión → repetir escritura → 401
 
 Resultado y evidencia por caso:
-
+verigfique que si iniciar sesion y se registrara, cree un usuario llamado aaa-123 con contraseña 1234567891
 
 ## 20. Formularios complejos
 
