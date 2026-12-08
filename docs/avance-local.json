@@ -1,5 +1,5 @@
 {
-  "activo": 24,
+  "activo": 25,
   "codigos": [
     "# Instalación de NEXO\n\nGestor elegido: npm\nMotivo: \n\nInstalación reproducible con npm: npm ci\nEquivalente en pnpm: pnpm install --frozen-lockfile\nEquivalente en Yarn moderno: yarn install --immutable\n\nVersión de Node utilizada: \n",
     "import type { Heroe } from \"../../../packages/dominio/tipos\";\n\nexport function TarjetaHeroe({ heroe, onReclutar }: { heroe: Heroe; onReclutar: (heroe: Heroe) => void }) {\n  return <article>\n    <h2>{heroe.nombre}</h2>\n    <p>{heroe.rol} · {heroe.coste} créditos</p>\n    <button onClick={() => onReclutar(heroe)}>Reclutar</button>\n  </article>;\n}\n",
@@ -26,7 +26,7 @@
     "import { computed, signal } from \"@preact/signals-core\";\n\nexport function crearPresupuesto(limite: number) {\n  const costes = signal<number[]>([]);\n  const disponible = computed(\n    () => limite - costes.value.reduce((total, coste) => total + coste, 0),\n  );\n\n  function añadir(coste: number) {\n    costes.value = [...costes.value, coste];\n  }\n\n  function retirar(indice: number) {\n    if (!Number.isInteger(indice) || indice < 0 || indice >= costes.value.length) return;\n    costes.value = costes.value.filter((_, posicion) => posicion !== indice);\n  }\n\n  return { costes, disponible, añadir, retirar };\n}",
     "(module\n  (func $media\n    (export \"media\")\n    (param $fuerza f64)\n    (param $inteligencia f64)\n    (param $velocidad f64)\n    (result f64)\n    local.get $fuerza\n    local.get $inteligencia\n    f64.add\n    local.get $velocidad\n    f64.add\n    f64.const 3\n    f64.div\n  )\n)",
     "export type CacheCatalogo<T> = {\n  obtener: () => Promise<T>;\n  invalidar: () => void;\n};\n\nexport function crearCacheCatalogo<T>(cargar: () => Promise<T>): CacheCatalogo<T> {\n  let valor: T | undefined;\n  let tieneValor = false;\n  let pendiente: Promise<T> | null = null;\n  let generacion = 0;\n\n  function obtener(): Promise<T> {\n    if (tieneValor) return Promise.resolve(valor!);\n    if (pendiente) return pendiente;\n\n    const generacionSolicitud = generacion;\n    let solicitud: Promise<T>;\n    solicitud = Promise.resolve()\n      .then(cargar)\n      .then(\n        (resultado) => {\n          if (generacion === generacionSolicitud && pendiente === solicitud) {\n            valor = resultado;\n            tieneValor = true;\n            pendiente = null;\n          }\n          return resultado;\n        },\n        (error: unknown) => {\n          if (generacion === generacionSolicitud && pendiente === solicitud) {\n            pendiente = null;\n          }\n          throw error;\n        },\n      );\n\n    pendiente = solicitud;\n    return solicitud;\n  }\n\n  function invalidar() {\n    generacion += 1;\n    valor = undefined;\n    tieneValor = false;\n    pendiente = null;\n  }\n\n  return { obtener, invalidar };\n}",
-    "export function normalizarIds(valor: unknown): number[] {\n  throw new Error(\"Implementa esta función\");\n}\n",
+    "export function normalizarIds(valor: unknown): number[] {\n  if (!Array.isArray(valor)) return [];\n\n  const ids = new Set<number>();\n  for (const elemento of valor) {\n    if (typeof elemento === \"number\" && Number.isInteger(elemento) && elemento > 0) {\n      ids.add(elemento);\n    }\n  }\n\n  return [...ids];\n}",
     "name: Calidad\non: [push, pull_request]\njobs: {}\n",
     "export async function comprobarPublicacion(frontend: string, api: string): Promise<{lista:boolean; frontend:number|null; api:number|null}> {\n  throw new Error(\"Implementa esta función\");\n}\n",
     "export type Evidencia={paso:number;ruta:string;simbolo:string;prueba:string};\nexport function revisarEntrega(evidencias: Evidencia[]): {lista:boolean; faltantes:number[]} {\n  throw new Error(\"Implementa esta función\");\n}\n",
@@ -102,7 +102,7 @@
     true,
     true,
     true,
-    false,
+    true,
     false,
     false,
     false,

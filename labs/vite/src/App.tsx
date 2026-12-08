@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
+import type { ChangeEvent } from "react";
 import type { Heroe } from "@dominio/tipos";
 import { equipoReducer } from "@dominio/equipoReducer";
 import { serializarFiltros } from "@dominio/filtros";
 import { filtrarHeroes } from "@dominio/filtrar";
 import { resumirEquipo } from "@dominio/resumir";
 import { sumarCreditos } from "@dominio/reclutar";
+import { normalizarIds } from "@dominio/normalizarIds";
 import { calcularPotencia, medirPotencia } from "./potencia";
 import { Aviso } from "./Aviso";
 import { Dialogo } from "./Dialogo";
@@ -121,6 +123,7 @@ function AppContenido() {
   const [heroes, setHeroes] = useState<Heroe[]>([]);
   const [catalogoMontado, setCatalogoMontado] = useState(true);
   const [mensajeEquipo, setMensajeEquipo] = useState("");
+  const [mensajeImportacion, setMensajeImportacion] = useState("");
   const [motorPotencia, setMotorPotencia] = useState("JavaScript");
   const [medicion, setMedicion] = useState<Awaited<ReturnType<typeof medirPotencia>> | null>(null);
   const [midiendo, setMidiendo] = useState(false);
@@ -181,6 +184,35 @@ function AppContenido() {
     setMensajeEquipo("");
   }
 
+  async function importarSeleccion(evento: ChangeEvent<HTMLInputElement>) {
+    const entrada = evento.currentTarget;
+    const archivo = entrada.files?.[0];
+    if (!archivo) return;
+
+    try {
+      const valor: unknown = JSON.parse(await archivo.text());
+      if (!Array.isArray(valor)) {
+        throw new Error("El archivo debe contener una lista JSON de IDs.");
+      }
+
+      const idsDisponibles = normalizarIds(valor).filter((id) =>
+        heroes.some((heroeActual) => heroeActual.id === id),
+      );
+      const idsImportados = idsDisponibles.slice(0, 4);
+      dispatch({ tipo: "vaciar" });
+      idsImportados.forEach((id) => dispatch({ tipo: "añadir", id }));
+      setMensajeImportacion(
+        `Selección importada: ${idsImportados.length} héroes válidos. El equipo admite hasta cuatro.`,
+      );
+    } catch (fallo) {
+      setMensajeImportacion(
+        fallo instanceof Error ? fallo.message : "No se pudo leer el archivo de selección.",
+      );
+    } finally {
+      entrada.value = "";
+    }
+  }
+
   return (
     <main>
       <header>
@@ -231,6 +263,21 @@ function AppContenido() {
         <p>Roles: {resumenEquipo.roles.length ? resumenEquipo.roles.join(", ") : "Sin roles"}</p>
         {equipo.length === 0 && <Aviso tipo="informacion">Aún no has reclutado héroes.</Aviso>}
         {mensajeEquipo && <Aviso tipo="informacion">{mensajeEquipo}</Aviso>}
+        <label htmlFor="importar-seleccion">Importar selección desde un archivo JSON de IDs</label>
+        <input
+          id="importar-seleccion"
+          type="file"
+          accept="application/json,.json"
+          disabled={heroes.length === 0}
+          aria-describedby="ayuda-importar-seleccion"
+          onChange={(evento) => void importarSeleccion(evento)}
+        />
+        <small id="ayuda-importar-seleccion">
+          {heroes.length === 0
+            ? "Espera a que cargue el catálogo para importar una selección."
+            : "Ejemplo: [2, 9]. Se importan solo IDs numéricos válidos del catálogo."}
+        </small>
+        {mensajeImportacion && <Aviso tipo="estado">{mensajeImportacion}</Aviso>}
         {equipo.map((integrante) => (
           <button
             key={integrante.id}

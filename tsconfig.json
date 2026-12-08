@@ -20,6 +20,7 @@
     "tests/equipo.test.ts",
     "tests/heroe.test.tsx",
     "tests/potencia.test.ts",
-    "tests/cacheCatalogo.test.ts"
+    "tests/cacheCatalogo.test.ts",
+    "tests/normalizarIds.test.ts"
   ]
 }
