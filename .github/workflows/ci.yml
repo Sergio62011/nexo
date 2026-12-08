@@ -1,0 +1,57 @@
+name: Verificación CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    name: Verificar proyectos
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v6
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/web/package-lock.json
+            labs/signals/package-lock.json
+
+      - name: Instalar dependencias de la raíz
+        run: npm ci
+
+      - name: Lint de la raíz
+        run: npm run lint
+
+      - name: Comprobar tipos de la raíz
+        run: npm run typecheck
+
+      - name: Ejecutar pruebas de la raíz
+        run: npm test -- --run
+
+      - name: Compilar la raíz
+        run: npm run build
+
+      - name: Instalar dependencias de Next.js
+        run: npm ci
+        working-directory: apps/web
+
+      - name: Compilar Next.js
+        run: npm run build
+        working-directory: apps/web
+
+      - name: Instalar dependencias del laboratorio Signals
+        run: npm ci
+        working-directory: labs/signals
+
+      - name: Compilar laboratorio Signals
+        run: npm run build
+        working-directory: labs/signals

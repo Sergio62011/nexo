@@ -14,12 +14,11 @@ export function crearCacheCatalogo<T>(cargar: () => Promise<T>): CacheCatalogo<T
     if (pendiente) return pendiente;
 
     const generacionSolicitud = generacion;
-    let solicitud: Promise<T>;
-    solicitud = Promise.resolve()
+    const solicitud = Promise.resolve()
       .then(cargar)
       .then(
         (resultado) => {
-          if (generacion === generacionSolicitud && pendiente === solicitud) {
+          if (generacion === generacionSolicitud) {
             valor = resultado;
             tieneValor = true;
             pendiente = null;
@@ -27,7 +26,7 @@ export function crearCacheCatalogo<T>(cargar: () => Promise<T>): CacheCatalogo<T
           return resultado;
         },
         (error: unknown) => {
-          if (generacion === generacionSolicitud && pendiente === solicitud) {
+          if (generacion === generacionSolicitud) {
             pendiente = null;
           }
           throw error;

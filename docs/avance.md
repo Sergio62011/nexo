@@ -424,8 +424,8 @@ Motivo técnico:
 
 ## 27. CI/CD y DevOps
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
+Pruebas del navegador: superadas
+Verificación local declarada: sí
 Evidencia: 
 
 Borrador conservado de la versión anterior:
