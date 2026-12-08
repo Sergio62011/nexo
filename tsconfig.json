@@ -19,6 +19,7 @@
     "tests/equipo.contrato.ts",
     "tests/equipo.test.ts",
     "tests/heroe.test.tsx",
-    "tests/potencia.test.ts"
+    "tests/potencia.test.ts",
+    "tests/cacheCatalogo.test.ts"
   ]
 }

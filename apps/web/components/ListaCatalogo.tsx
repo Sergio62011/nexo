@@ -9,7 +9,8 @@ import type { Pagina } from "@/lib/servicios";
 
 export function ListaCatalogo({ inicial }: { inicial: Pagina<Heroe> }) {
   const [busqueda, setBusqueda] = useState("");
-  const { pagina, numeroPagina, cargando, error, cargar, reintentar } = useCatalogo(inicial);
+  const { pagina, numeroPagina, cargando, error, cargar, reintentar, actualizar, lectura } =
+    useCatalogo(inicial);
   const heroesFiltrados = useMemo(
     () => filtrarHeroes(pagina.results, busqueda),
     [pagina.results, busqueda],
@@ -38,6 +39,9 @@ export function ListaCatalogo({ inicial }: { inicial: Pagina<Heroe> }) {
         </ul>
       )}
       <nav aria-label="Paginación del catálogo">
+        <button type="button" onClick={() => void actualizar()} disabled={cargando}>
+          {cargando ? "Actualizando…" : "Actualizar"}
+        </button>
         <button
           type="button"
           onClick={() => void cargar(numeroPagina - 1)}
@@ -54,6 +58,12 @@ export function ListaCatalogo({ inicial }: { inicial: Pagina<Heroe> }) {
           Siguiente
         </button>
       </nav>
+      {lectura && (
+        <p role="status">
+          Última lectura: {lectura.origen === "caché" ? "caché local" : "petición nueva"} ·{" "}
+          {lectura.duracionMs.toFixed(1)} ms · {lectura.solicitudes} solicitudes en esta pestaña
+        </p>
+      )}
       {cargando && <p role="status">Cargando héroes…</p>}
       {error && (
         <div role="alert">
