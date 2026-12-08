@@ -506,9 +506,9 @@ Evidencia: verifique que los tokens esten bien
 
 ## 31. Tokens semánticos y tema de formación
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
-Evidencia: sin registrar
+Pruebas del navegador: superadas
+Verificación local declarada: sí
+Evidencia: verifique qeue los toknes estuvieran bien
 
 ## 32. Escalas de texto, espacio y movimiento
 

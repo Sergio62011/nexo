@@ -42,3 +42,7 @@ Una prueba automatizada se identifica por su comando y archivo. Los registros ma
 ## Criterio técnico
 
 `revisarEntrega` agrupa las entradas por paso con `Map`, elimina del resultado los pasos completos con `filter` y considera completo un único registro cuyos tres campos pasan `every`. [Map](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Map), [filter](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Array/filter) y [every](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Array/every) describen esas operaciones.
+
+## Componentes UI modernos · tokens del sistema de diseño
+
+Los tokens primitivos de `packages/estilos/primitivos.css` nombran valores de marca, como lima u oro. `packages/estilos/semanticos.css` los asigna a propósitos como `--color-acento` y `--color-foco`, que son los únicos tokens que deben consumir los componentes. Así, `.tema-formacion` cambia solo el acento, su estado hover y el foco a dorado; las tarjetas y botones conservan sus estilos y no hay que duplicar reglas de componentes.
