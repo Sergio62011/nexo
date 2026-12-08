@@ -70,7 +70,9 @@ export function FormularioFiltros({
           ))}
         </select>
       </div>
-      <button type="submit">Aplicar filtros</button>
+      <button className="boton-primario" type="submit">
+        Aplicar filtros
+      </button>
       {error && (
         <p className="texto-error" role="alert">
           {error}

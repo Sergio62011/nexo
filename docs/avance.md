@@ -518,9 +518,9 @@ Evidencia: ya lo rpobe
 
 ## 33. Estilos base globales
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
-Evidencia: sin registrar
+Pruebas del navegador: superadas
+Verificación local declarada: sí
+Evidencia: lo probe y funciona
 
 ## 34. Contraste comprobable de la paleta
 

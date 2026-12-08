@@ -216,12 +216,16 @@ function AppContenido() {
   return (
     <main>
       <header>
-        <p>RETO 04 / MI LABORATORIO</p>
+        <p className="kicker">RETO 04 / MI LABORATORIO</p>
         <h1>NEXO</h1>
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
       </header>
       <nav className="acciones-principales" aria-label="Acciones del laboratorio">
-        <button type="button" onClick={() => setCatalogoMontado((montado) => !montado)}>
+        <button
+          className="boton-primario"
+          type="button"
+          onClick={() => setCatalogoMontado((montado) => !montado)}
+        >
           {catalogoMontado ? "Desmontar catálogo" : "Montar catálogo"}
         </button>
         <button type="button" className="boton-secundario" onClick={() => setDialogoAbierto(true)}>
@@ -243,13 +247,18 @@ function AppContenido() {
           Héroe seleccionado: <strong>{heroe.nombre}</strong>
         </Aviso>
       )}
-      <section className="panel-equipo" aria-label="Resumen del equipo">
+      <section className="panel-equipo superficie" aria-label="Resumen del equipo">
         <h2>Equipo: {equipo.length} héroes</h2>
         <p>
           Coste: {sumarCreditos(...equipo.map((integrante) => integrante.coste))} créditos ·
           Potencia: {potenciaWasm} <small>({motorPotencia})</small>
         </p>
-        <button type="button" onClick={() => void comprobarRendimiento()} disabled={midiendo}>
+        <button
+          className="boton-primario"
+          type="button"
+          onClick={() => void comprobarRendimiento()}
+          disabled={midiendo}
+        >
           {midiendo ? "Midiendo…" : "Comparar WASM y JavaScript"}
         </button>
         {medicion && (
@@ -280,6 +289,7 @@ function AppContenido() {
         {mensajeImportacion && <Aviso tipo="estado">{mensajeImportacion}</Aviso>}
         {equipo.map((integrante) => (
           <button
+            className="boton-primario"
             key={integrante.id}
             type="button"
             onClick={() => dispatch({ tipo: "retirar", id: integrante.id })}
@@ -288,14 +298,22 @@ function AppContenido() {
           </button>
         ))}
         {equipo.length > 0 && (
-          <button type="button" onClick={() => dispatch({ tipo: "vaciar" })}>
+          <button
+            className="boton-primario"
+            type="button"
+            onClick={() => dispatch({ tipo: "vaciar" })}
+          >
             Vaciar equipo
           </button>
         )}
       </section>
-      <section className="panel-mision" aria-label="Demostración de carga dinámica">
+      <section className="panel-mision superficie" aria-label="Demostración de carga dinámica">
         <h2>Información de misión</h2>
-        <button type="button" onClick={() => void cargarEtiquetaMision()}>
+        <button
+          className="boton-primario"
+          type="button"
+          onClick={() => void cargarEtiquetaMision()}
+        >
           Cargar ejemplo de misión
         </button>
         {etiquetaMision && (

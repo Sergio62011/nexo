@@ -31,7 +31,7 @@ export function Dialogo({ abierto, titulo, onCerrar, children }: DialogoProps) {
       <div className="dialogo__contenido">
         <h2 id={tituloId}>{titulo}</h2>
         {children}
-        <button type="button" onClick={onCerrar}>
+        <button className="boton-primario" type="button" onClick={onCerrar}>
           Cerrar
         </button>
       </div>

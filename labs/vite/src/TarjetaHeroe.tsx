@@ -16,7 +16,7 @@ export function TarjetaHeroe({ heroe, onReclutar }: TarjetaHeroeProps) {
     : undefined;
 
   return (
-    <article className="tarjeta-heroe">
+    <article className="tarjeta-heroe superficie">
       {heroe.arte && (
         <div
           className="retrato"
@@ -38,6 +38,7 @@ export function TarjetaHeroe({ heroe, onReclutar }: TarjetaHeroeProps) {
           ))}
         </dl>
         <button
+          className="boton-primario"
           type="button"
           onClick={() => onReclutar(heroe)}
           aria-label={`Reclutar a ${heroe.nombre}`}

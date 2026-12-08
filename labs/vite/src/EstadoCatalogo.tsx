@@ -17,7 +17,7 @@ export function EstadoCatalogo(props: Props) {
     return (
       <Aviso tipo="error">
         <p>{props.error ?? "No se pudo cargar el catálogo."}</p>
-        <button type="button" onClick={props.onReintentar}>
+        <button className="boton-primario" type="button" onClick={props.onReintentar}>
           Reintentar
         </button>
       </Aviso>
@@ -32,7 +32,11 @@ export function EstadoCatalogo(props: Props) {
     <ul className="catalogo-panel" aria-label="Selección rápida de héroes">
       {props.heroes.map((heroe) => (
         <li key={heroe.id}>
-          <button type="button" onClick={() => props.onSeleccionar(heroe.id)}>
+          <button
+            className="boton-primario"
+            type="button"
+            onClick={() => props.onSeleccionar(heroe.id)}
+          >
             {heroe.nombre}
           </button>
         </li>
