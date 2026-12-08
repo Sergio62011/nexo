@@ -512,9 +512,9 @@ Evidencia: verifique qeue los toknes estuvieran bien
 
 ## 32. Escalas de texto, espacio y movimiento
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
-Evidencia: sin registrar
+Pruebas del navegador: superadas
+Verificación local declarada: sí
+Evidencia: ya lo rpobe
 
 ## 33. Estilos base globales
 
