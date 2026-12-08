@@ -18,6 +18,7 @@
     "packages/dominio",
     "tests/equipo.contrato.ts",
     "tests/equipo.test.ts",
-    "tests/heroe.test.tsx"
+    "tests/heroe.test.tsx",
+    "tests/potencia.test.ts"
   ]
 }

@@ -1,10 +1,11 @@
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer, useState } from "react";
 import type { Heroe } from "@dominio/tipos";
 import { equipoReducer } from "@dominio/equipoReducer";
 import { serializarFiltros } from "@dominio/filtros";
 import { filtrarHeroes } from "@dominio/filtrar";
 import { resumirEquipo } from "@dominio/resumir";
 import { sumarCreditos } from "@dominio/reclutar";
+import { calcularPotencia, medirPotencia } from "./potencia";
 import { Aviso } from "./Aviso";
 import { Dialogo } from "./Dialogo";
 import { EstadoCatalogo } from "./EstadoCatalogo";
@@ -120,16 +121,46 @@ function AppContenido() {
   const [heroes, setHeroes] = useState<Heroe[]>([]);
   const [catalogoMontado, setCatalogoMontado] = useState(true);
   const [mensajeEquipo, setMensajeEquipo] = useState("");
+  const [motorPotencia, setMotorPotencia] = useState("JavaScript");
+  const [medicion, setMedicion] = useState<Awaited<ReturnType<typeof medirPotencia>> | null>(null);
+  const [midiendo, setMidiendo] = useState(false);
   const [etiquetaMision, setEtiquetaMision] = useState<{
     nombre: string;
     presupuesto: number;
   } | null>(null);
   const [dialogoAbierto, setDialogoAbierto] = useState(false);
   const { heroe, seleccionar } = useSeleccionHeroe();
-  const equipo = equipoIds
-    .map((id) => heroes.find((actual) => actual.id === id))
-    .filter((actual): actual is Heroe => actual !== undefined);
+  const equipo = useMemo(
+    () =>
+      equipoIds
+        .map((id) => heroes.find((actual) => actual.id === id))
+        .filter((actual): actual is Heroe => actual !== undefined),
+    [equipoIds, heroes],
+  );
   const resumenEquipo = resumirEquipo(equipo);
+  const [potenciaWasm, setPotenciaWasm] = useState(resumenEquipo.potencia);
+
+  useEffect(() => {
+    let vigente = true;
+    void calcularPotencia(equipo).then(({ potencia, motor }) => {
+      if (vigente) {
+        setMotorPotencia(motor);
+        setPotenciaWasm(potencia);
+      }
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [equipo]);
+
+  async function comprobarRendimiento() {
+    setMidiendo(true);
+    try {
+      setMedicion(await medirPotencia(equipo));
+    } finally {
+      setMidiendo(false);
+    }
+  }
 
   async function cargarEtiquetaMision() {
     const { etiquetaMision: crearEtiqueta } = await import("@dominio/etiqueta");
@@ -184,8 +215,19 @@ function AppContenido() {
         <h2>Equipo: {equipo.length} héroes</h2>
         <p>
           Coste: {sumarCreditos(...equipo.map((integrante) => integrante.coste))} créditos ·
-          Potencia: {resumenEquipo.potencia}
+          Potencia: {potenciaWasm} <small>({motorPotencia})</small>
         </p>
+        <button type="button" onClick={() => void comprobarRendimiento()} disabled={midiendo}>
+          {midiendo ? "Midiendo…" : "Comparar WASM y JavaScript"}
+        </button>
+        {medicion && (
+          <p role="status">
+            Paridad:{" "}
+            {medicion.potenciaWasm === medicion.potenciaJavaScript ? "coincide" : "difiere"} ·
+            WASM/carga: {medicion.tiempoWasmMs.toFixed(3)} ms · JavaScript:{" "}
+            {medicion.tiempoJavaScriptMs.toFixed(3)} ms
+          </p>
+        )}
         <p>Roles: {resumenEquipo.roles.length ? resumenEquipo.roles.join(", ") : "Sin roles"}</p>
         {equipo.length === 0 && <Aviso tipo="informacion">Aún no has reclutado héroes.</Aviso>}
         {mensajeEquipo && <Aviso tipo="informacion">{mensajeEquipo}</Aviso>}
