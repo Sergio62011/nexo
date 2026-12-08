@@ -449,8 +449,8 @@ jobs:
 
 ## 28. Despliegue en producción
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
+Pruebas del navegador: superadas
+Verificación local declarada: sí
 Evidencia: 
 
 Borrador conservado de la versión anterior:

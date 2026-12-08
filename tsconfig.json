@@ -21,6 +21,9 @@
     "tests/heroe.test.tsx",
     "tests/potencia.test.ts",
     "tests/cacheCatalogo.test.ts",
-    "tests/normalizarIds.test.ts"
+    "tests/normalizarIds.test.ts",
+    "scripts/comprobarPublicacion.ts",
+    "scripts/comprobarPublicacion.cli.ts",
+    "tests/comprobarPublicacion.test.ts"
   ]
 }
