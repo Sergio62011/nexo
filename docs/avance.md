@@ -330,8 +330,8 @@ type Mutation { asignarEquipo(input: AsignarInput!): Asignacion! }
 
 ## 23. Reactividad y signals
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
+Pruebas del navegador: superadas
+Verificación local declarada: sí
 Evidencia: 
 
 Borrador conservado de la versión anterior:
