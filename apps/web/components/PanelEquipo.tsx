@@ -1,35 +1,51 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
-import { Pendiente } from "./Pendiente";
+import { equipoSchema, type DatosEquipo } from "../lib/formulario";
 import { crearEquipo } from "../lib/operaciones";
 
-type Props = {
-  misionId: number;
-};
+type Props = { misionId: number };
 
-// Panel lateral de la formación: el equipo actual, sus cifras y el botón para guardar.
 export function PanelEquipo({ misionId }: Props) {
   const { ids } = useEquipo();
   const { sesion, limpiarSesion } = useSesion();
-  const [nombre, setNombre] = useState("");
+  const [cantidad, setCantidad] = useState(2);
   const [cargando, setCargando] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [resultado, setResultado] = useState<string | null>(null);
+  const {
+    register,
+    handleSubmit,
+    getValues,
+    setValue,
+    reset,
+    formState: { errors },
+  } = useForm<DatosEquipo>({
+    resolver: zodResolver(equipoSchema),
+    defaultValues: {
+      nombre: "",
+      integrantes: ids.length >= 2 && ids.length <= 4 ? ids : [0, 0],
+    },
+  });
 
-  async function guardarEquipo(evento?: FormEvent<HTMLFormElement>) {
-    evento?.preventDefault();
-    if (!sesion) return;
+  async function guardarEquipo(datosFormulario: DatosEquipo) {
+    if (!sesion || cargando) return;
+    const validacion = equipoSchema.safeParse(datosFormulario);
+    if (!validacion.success) return;
 
     setCargando(true);
-    setError(null);
+    setErrorServidor(null);
     setResultado(null);
     try {
-      const creado = await crearEquipo(sesion.token, { nombre, integrantes: ids });
-      setResultado(JSON.stringify(creado));
+      const creado = await crearEquipo(sesion.token, validacion.data);
+      setResultado(`Equipo «${creado.nombre}» guardado (ID ${creado.id}).`);
+      reset({ nombre: "", integrantes: [0, 0] });
+      setCantidad(2);
     } catch (fallo) {
       if (
         typeof fallo === "object" &&
@@ -40,34 +56,86 @@ export function PanelEquipo({ misionId }: Props) {
         limpiarSesion();
         return;
       }
-      setError(fallo instanceof Error ? fallo.message : "No se pudo guardar el equipo.");
+      setErrorServidor(fallo instanceof Error ? fallo.message : "No se pudo guardar el equipo.");
     } finally {
       setCargando(false);
     }
   }
 
+  function agregarIntegrante() {
+    if (cantidad >= 4) return;
+    setValue("integrantes", [...getValues("integrantes"), 0], { shouldValidate: true });
+    setCantidad((actual) => actual + 1);
+  }
+
+  function quitarIntegrante(indice: number) {
+    if (cantidad <= 2) return;
+    setValue(
+      "integrantes",
+      getValues("integrantes").filter((_, actual) => actual !== indice),
+      { shouldValidate: true },
+    );
+    setCantidad((actual) => actual - 1);
+  }
+
   return (
     <aside className="panel-equipo" aria-label="Tu equipo">
       <p className="kicker">
-        Misión {misionId} · {ids.length} de 4 héroes
+        Misión {misionId} · {ids.length} de 4 héroes seleccionados
       </p>
-      <Pendiente pasos={[10, 6]} titulo="Puestos del escuadrón">
-        Muestra los cuatro puestos con los héroes de ids y un botón para retirar cada uno. El
-        reducer del paso 10 impide repetidos y un quinto integrante.
-      </Pendiente>
-      <Pendiente pasos={[5, 20]} titulo="Presupuesto, potencia y requisitos">
-        Calcula coste, potencia y roles con resumirEquipo (paso 5) y compáralos con la misión. El
-        nombre del equipo y los integrantes se validan con el formulario del paso 20.
-      </Pendiente>
-      <form onSubmit={guardarEquipo}>
+      <form onSubmit={handleSubmit(guardarEquipo)} noValidate>
+        <h2>Guardar un equipo</h2>
         <label htmlFor="nombre-equipo">Nombre del equipo</label>
         <input
           id="nombre-equipo"
-          required
-          value={nombre}
-          onChange={(evento) => setNombre(evento.target.value)}
-          placeholder="Ej. Guardianes de NEXO"
+          autoComplete="off"
+          aria-invalid={Boolean(errors.nombre)}
+          aria-describedby={errors.nombre ? "error-nombre-equipo" : undefined}
+          {...register("nombre")}
         />
+        {errors.nombre?.message && (
+          <p id="error-nombre-equipo" role="alert">
+            {errors.nombre.message}
+          </p>
+        )}
+
+        <fieldset>
+          <legend>Integrantes (entre 2 y 4 héroes)</legend>
+          {Array.from({ length: cantidad }, (_, indice) => {
+            const mensaje =
+              errors.integrantes?.[indice]?.message ??
+              (indice === 0 ? errors.integrantes?.root?.message : undefined);
+            return (
+              <div key={`integrante-${indice}`}>
+                <label htmlFor={`integrante-${indice}`}>ID del héroe {indice + 1}</label>
+                <input
+                  id={`integrante-${indice}`}
+                  type="number"
+                  min="1"
+                  step="1"
+                  aria-invalid={Boolean(mensaje)}
+                  aria-describedby={mensaje ? `error-integrante-${indice}` : undefined}
+                  {...register(`integrantes.${indice}`, { valueAsNumber: true })}
+                />
+                {cantidad > 2 && (
+                  <button type="button" onClick={() => quitarIntegrante(indice)}>
+                    Quitar integrante {indice + 1}
+                  </button>
+                )}
+                {mensaje && (
+                  <p id={`error-integrante-${indice}`} role="alert">
+                    {mensaje}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+          {errors.integrantes?.message && <p role="alert">{errors.integrantes.message}</p>}
+          <button type="button" onClick={agregarIntegrante} disabled={cantidad >= 4}>
+            Añadir integrante
+          </button>
+        </fieldset>
+
         {sesion ? (
           <button type="submit" disabled={cargando}>
             {cargando ? "Guardando…" : "Guardar equipo"}
@@ -78,13 +146,13 @@ export function PanelEquipo({ misionId }: Props) {
           </p>
         )}
         {cargando && <p role="status">Enviando equipo…</p>}
-        {error && <p role="alert">{error}</p>}
-        {error && sesion && (
-          <button type="button" onClick={() => void guardarEquipo()}>
+        {errorServidor && <p role="alert">{errorServidor}</p>}
+        {errorServidor && sesion && (
+          <button type="button" onClick={() => void handleSubmit(guardarEquipo)()}>
             Reintentar
           </button>
         )}
-        {resultado && <pre role="status">Respuesta: {resultado}</pre>}
+        {resultado && <p role="status">{resultado}</p>}
       </form>
     </aside>
   );

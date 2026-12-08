@@ -279,8 +279,8 @@ verigfique que si iniciar sesion y se registrara, cree un usuario llamado aaa-12
 
 ## 20. Formularios complejos
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
+Pruebas del navegador: superadas
+Verificación local declarada: sí
 Evidencia: 
 
 Borrador conservado de la versión anterior:

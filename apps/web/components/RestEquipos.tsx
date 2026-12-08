@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useSesion } from "../context/sesion";
+import { equipoSchema } from "../lib/formulario";
 import {
   actualizarAsignacion,
   actualizarEquipo,
@@ -90,11 +91,15 @@ export function RestEquipos() {
   function enviarEquipo(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     if (!sesion) return;
-    const ids = integrantes
-      .split(",")
-      .map((valor) => Number(valor.trim()))
-      .filter((id) => Number.isInteger(id) && id > 0);
-    void ejecutar(() => crearEquipo(sesion.token, { nombre, integrantes: ids }));
+    const resultado = equipoSchema.safeParse({
+      nombre,
+      integrantes: integrantes.split(",").map((valor) => Number(valor.trim())),
+    });
+    if (!resultado.success) {
+      setError(resultado.error.issues.map((issue) => issue.message).join(" "));
+      return;
+    }
+    void ejecutar(() => crearEquipo(sesion.token, resultado.data));
   }
 
   function enviarAsignacion(evento: FormEvent<HTMLFormElement>) {
