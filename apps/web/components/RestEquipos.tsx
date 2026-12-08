@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useSesion } from "../context/sesion";
 import { equipoSchema } from "../lib/formulario";
+import { interpretarEquipo } from "../lib/respuestaEquipo";
 import {
   actualizarAsignacion,
   actualizarEquipo,
@@ -99,7 +100,14 @@ export function RestEquipos() {
       setError(resultado.error.issues.map((issue) => issue.message).join(" "));
       return;
     }
-    void ejecutar(() => crearEquipo(sesion.token, resultado.data));
+    void ejecutar(async () => {
+      const respuesta = await crearEquipo(sesion.token, resultado.data);
+      const interpretado = interpretarEquipo(respuesta);
+      if (!interpretado.ok) {
+        throw new Error(`Formato de respuesta: ${interpretado.error}`);
+      }
+      return interpretado.equipo;
+    });
   }
 
   function enviarAsignacion(evento: FormEvent<HTMLFormElement>) {

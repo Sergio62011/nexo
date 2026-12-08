@@ -1,15 +1,8 @@
 import { API_NEXO } from "@/lib/config";
+import type { Equipo } from "./respuestaEquipo";
+export type { Equipo } from "./respuestaEquipo";
 
 export type EntradaEquipo = { nombre: string; integrantes: number[] };
-export type Equipo = {
-  id: number;
-  usuarioId: number;
-  nombre: string;
-  integrantes: number[];
-  coste: number;
-  potencia: number;
-  roles: string[];
-};
 export type EntradaAsignacion = { equipoId: number; misionId: number };
 export type Asignacion = {
   id: number;
@@ -78,8 +71,8 @@ export function obtenerEquipo(token: string, id: number): Promise<Equipo> {
   return pedir<Equipo>(token, `/equipos/${id}`);
 }
 
-export function crearEquipo(token: string, datos: EntradaEquipo): Promise<Equipo> {
-  return pedir<Equipo>(token, "/equipos", {
+export function crearEquipo(token: string, datos: EntradaEquipo): Promise<unknown> {
+  return pedir<unknown>(token, "/equipos", {
     method: "POST",
     body: JSON.stringify(datos),
   });

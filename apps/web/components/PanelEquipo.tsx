@@ -8,6 +8,7 @@ import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
 import { equipoSchema, type DatosEquipo } from "../lib/formulario";
 import { crearEquipo } from "../lib/operaciones";
+import { interpretarEquipo } from "../lib/respuestaEquipo";
 
 type Props = { misionId: number };
 
@@ -17,6 +18,7 @@ export function PanelEquipo({ misionId }: Props) {
   const [cantidad, setCantidad] = useState(2);
   const [cargando, setCargando] = useState(false);
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
+  const [errorFormato, setErrorFormato] = useState<string | null>(null);
   const [resultado, setResultado] = useState<string | null>(null);
   const {
     register,
@@ -40,10 +42,18 @@ export function PanelEquipo({ misionId }: Props) {
 
     setCargando(true);
     setErrorServidor(null);
+    setErrorFormato(null);
     setResultado(null);
     try {
-      const creado = await crearEquipo(sesion.token, validacion.data);
-      setResultado(`Equipo «${creado.nombre}» guardado (ID ${creado.id}).`);
+      const respuesta = await crearEquipo(sesion.token, validacion.data);
+      const interpretado = interpretarEquipo(respuesta);
+      if (!interpretado.ok) {
+        setErrorFormato(interpretado.error);
+        return;
+      }
+      setResultado(
+        `Equipo «${interpretado.equipo.nombre}» guardado (ID ${interpretado.equipo.id}).`,
+      );
       reset({ nombre: "", integrantes: [0, 0] });
       setCantidad(2);
     } catch (fallo) {
@@ -147,6 +157,7 @@ export function PanelEquipo({ misionId }: Props) {
         )}
         {cargando && <p role="status">Enviando equipo…</p>}
         {errorServidor && <p role="alert">{errorServidor}</p>}
+        {errorFormato && <p role="alert">Respuesta de la API no válida: {errorFormato}</p>}
         {errorServidor && sesion && (
           <button type="button" onClick={() => void handleSubmit(guardarEquipo)()}>
             Reintentar
