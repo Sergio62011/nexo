@@ -24,6 +24,7 @@
     "tests/normalizarIds.test.ts",
     "scripts/comprobarPublicacion.ts",
     "scripts/comprobarPublicacion.cli.ts",
-    "tests/comprobarPublicacion.test.ts"
+    "tests/comprobarPublicacion.test.ts",
+    "tests/revisarEntrega.test.ts"
   ]
 }

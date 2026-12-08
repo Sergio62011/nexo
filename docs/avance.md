@@ -478,8 +478,8 @@ Resultado de ensayo:
 
 ## 29. Profesionalización frontend
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
+Pruebas del navegador: superadas
+Verificación local declarada: sí
 Evidencia: 
 
 Borrador conservado de la versión anterior:
@@ -500,9 +500,9 @@ PR revisado:
 
 ## 30. Tokens primitivos: la paleta de NEXO
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
-Evidencia: sin registrar
+Pruebas del navegador: superadas
+Verificación local declarada: sí
+Evidencia: verifique que los tokens esten bien
 
 ## 31. Tokens semánticos y tema de formación
 

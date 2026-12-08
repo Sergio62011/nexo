@@ -21,9 +21,9 @@ El resultado esperado es `{"lista":true,"frontend":200,"api":200}`. Después, en
 
 ## Registro real de publicación
 
-- **URL HTTPS:** pendiente de publicar.
-- **Commit desplegado:** pendiente de publicar.
-- **Resultado del script:** pendiente de ejecutar contra las URLs reales.
+- **URL HTTPS proporcionada:** https://nexoo-delta.vercel.app
+- **Commit desplegado:** no identificado; `/catalogo` todavía responde 404.
+- **Resultado del script:** `{ "lista": false, "frontend": 404, "api": 200 }` al consultar el frontend y la API v2.
 - **Login y CRUD en sesión nueva:** pendiente de comprobar.
 - **Ensayo de rollback:** pendiente; no se ha cambiado tráfico de producción.
 
