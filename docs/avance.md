@@ -524,9 +524,9 @@ Evidencia: lo probe y funciona
 
 ## 34. Contraste comprobable de la paleta
 
-Pruebas del navegador: pendientes
-Verificación local declarada: pendiente
-Evidencia: sin registrar
+Pruebas del navegador: superadas
+Verificación local declarada: sí
+Evidencia: lo probe y funcona
 
 ## 35. Tokens en la app Next.js
 

@@ -46,3 +46,7 @@ Una prueba automatizada se identifica por su comando y archivo. Los registros ma
 ## Componentes UI modernos · tokens del sistema de diseño
 
 Los tokens primitivos de `packages/estilos/primitivos.css` nombran valores de marca, como lima u oro. `packages/estilos/semanticos.css` los asigna a propósitos como `--color-acento` y `--color-foco`, que son los únicos tokens que deben consumir los componentes. Así, `.tema-formacion` cambia solo el acento, su estado hover y el foco a dorado; las tarjetas y botones conservan sus estilos y no hay que duplicar reglas de componentes.
+
+## Contraste comprobable · campos y bordes
+
+`npm test -- --run tests/contraste.test.ts` protege la luminancia relativa y los pares de texto/acento de la paleta. El borde `#304243` sobre el fondo `#0c181a` alcanza solo 1.71:1, insuficiente para distinguir con claridad el límite de un control. Por eso los campos deben usar el token semántico `--color-borde-fuerte`, que apunta a `--nexo-salvia-400` y supera 3:1 sobre el fondo.
