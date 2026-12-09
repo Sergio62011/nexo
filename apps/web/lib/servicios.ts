@@ -54,16 +54,15 @@ export function obtenerHeroe(id: number, signal?: AbortSignal): Promise<Heroe> {
 }
 
 export function crearEquipo<TDatos, TResult = unknown>(
-  token: string | undefined,
+  token: string,
   datos: TDatos,
 ): Promise<TResult> {
   return solicitarJson<TResult>("/equipos", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      Authorization: `Bearer ${token}`,
     },
-    credentials: "include",
     body: JSON.stringify(datos),
   });
 }

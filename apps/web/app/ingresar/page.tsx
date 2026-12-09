@@ -158,9 +158,7 @@ export default function Ingresar() {
             {error}
           </p>
         )}
-        <p className={styles.ayuda}>
-          La API mantiene tu sesión en una cookie HttpOnly. Al volver, NEXO comprobará tu acceso.
-        </p>
+        <p className={styles.ayuda}>Tu sesión se mantiene en memoria durante esta visita.</p>
         <Link href="/">Volver a campaña</Link>
       </section>
     </main>

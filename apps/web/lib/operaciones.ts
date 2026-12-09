@@ -29,15 +29,14 @@ function mensajeDeApi(cuerpo: unknown): string | undefined {
   return undefined;
 }
 
-async function pedir<T>(token: string | undefined, path: string, init?: RequestInit): Promise<T> {
+async function pedir<T>(token: string, path: string, init?: RequestInit): Promise<T> {
   const respuesta = await fetch(`${API}${path}`, {
     ...init,
     headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      Authorization: `Bearer ${token}`,
       ...(init?.body ? { "Content-Type": "application/json" } : {}),
       ...(init?.headers as Record<string, string> | undefined),
     },
-    credentials: "include",
     cache: "no-store",
   });
 
@@ -64,22 +63,22 @@ async function pedir<T>(token: string | undefined, path: string, init?: RequestI
   }
 }
 
-export function listarEquipos(token?: string): Promise<Equipo[]> {
+export function listarEquipos(token: string): Promise<Equipo[]> {
   return pedir<Equipo[]>(token, "/equipos");
 }
 
-export function obtenerEquipo(token: string | undefined, id: number): Promise<Equipo> {
+export function obtenerEquipo(token: string, id: number): Promise<Equipo> {
   return pedir<Equipo>(token, `/equipos/${id}`);
 }
 
-export function crearEquipo(token: string | undefined, datos: EntradaEquipo): Promise<unknown> {
+export function crearEquipo(token: string, datos: EntradaEquipo): Promise<unknown> {
   return pedir<unknown>(token, "/equipos", {
     method: "POST",
     body: JSON.stringify(datos),
   });
 }
 
-export function reemplazarEquipo(token: string | undefined, id: number, datos: EntradaEquipo): Promise<Equipo> {
+export function reemplazarEquipo(token: string, id: number, datos: EntradaEquipo): Promise<Equipo> {
   return pedir<Equipo>(token, `/equipos/${id}`, {
     method: "PUT",
     body: JSON.stringify(datos),
@@ -87,7 +86,7 @@ export function reemplazarEquipo(token: string | undefined, id: number, datos: E
 }
 
 export function actualizarEquipo(
-  token: string | undefined,
+  token: string,
   id: number,
   cambios: Partial<EntradaEquipo>,
 ): Promise<Equipo> {
@@ -97,19 +96,19 @@ export function actualizarEquipo(
   });
 }
 
-export function eliminarEquipo(token: string | undefined, id: number): Promise<void> {
+export function eliminarEquipo(token: string, id: number): Promise<void> {
   return pedir<void>(token, `/equipos/${id}`, { method: "DELETE" });
 }
 
-export function listarAsignaciones(token?: string): Promise<Asignacion[]> {
+export function listarAsignaciones(token: string): Promise<Asignacion[]> {
   return pedir<Asignacion[]>(token, "/asignaciones");
 }
 
-export function obtenerAsignacion(token: string | undefined, id: number): Promise<Asignacion> {
+export function obtenerAsignacion(token: string, id: number): Promise<Asignacion> {
   return pedir<Asignacion>(token, `/asignaciones/${id}`);
 }
 
-export function crearAsignacion(token: string | undefined, datos: EntradaAsignacion): Promise<Asignacion> {
+export function crearAsignacion(token: string, datos: EntradaAsignacion): Promise<Asignacion> {
   return pedir<Asignacion>(token, "/asignaciones", {
     method: "POST",
     body: JSON.stringify(datos),
@@ -117,7 +116,7 @@ export function crearAsignacion(token: string | undefined, datos: EntradaAsignac
 }
 
 export function reemplazarAsignacion(
-  token: string | undefined,
+  token: string,
   id: number,
   datos: EntradaAsignacion,
 ): Promise<Asignacion> {
@@ -128,7 +127,7 @@ export function reemplazarAsignacion(
 }
 
 export function actualizarAsignacion(
-  token: string | undefined,
+  token: string,
   id: number,
   cambios: Partial<EntradaAsignacion>,
 ): Promise<Asignacion> {
@@ -138,6 +137,6 @@ export function actualizarAsignacion(
   });
 }
 
-export function eliminarAsignacion(token: string | undefined, id: number): Promise<void> {
+export function eliminarAsignacion(token: string, id: number): Promise<void> {
   return pedir<void>(token, `/asignaciones/${id}`, { method: "DELETE" });
 }

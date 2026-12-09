@@ -93,7 +93,7 @@ export function PanelEquipo({ mision, heroes }: Props) {
     setErrorFormato(null);
     setResultado(null);
     try {
-      const respuesta = await crearEquipo(undefined, validacion.data);
+      const respuesta = await crearEquipo(sesion.token, validacion.data);
       const interpretado = interpretarEquipo(respuesta);
       if (!interpretado.ok) {
         setErrorFormato(interpretado.error);

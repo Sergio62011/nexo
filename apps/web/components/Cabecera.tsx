@@ -27,7 +27,7 @@ export function Cabecera() {
     setSaliendo(true);
     setErrorSalida(null);
     try {
-      await cerrarSesion();
+      await cerrarSesion(sesion.token);
       limpiarSesion();
       router.push("/");
       router.refresh();

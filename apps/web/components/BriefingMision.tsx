@@ -36,7 +36,7 @@ export function BriefingMision({ misionId, mision, datos, resumenSugeridos }: Pr
     if (!sesion) return;
     setCargandoLista(true);
     try {
-      const todas = await listarAsignaciones();
+      const todas = await listarAsignaciones(sesion.token);
       setAsignaciones(todas.filter((asignacion) => asignacion.misionId === misionId));
       setError(null);
     } catch (fallo) {
@@ -54,11 +54,12 @@ export function BriefingMision({ misionId, mision, datos, resumenSugeridos }: Pr
 
   useEffect(() => {
     if (!sesion) return;
+    const token = sesion.token;
     let activa = true;
 
     async function cargarAsignacionesIniciales() {
       try {
-        const todas = await listarAsignaciones();
+        const todas = await listarAsignaciones(token);
         if (!activa) return;
         setAsignaciones(todas.filter((asignacion) => asignacion.misionId === misionId));
         setError(null);
@@ -84,7 +85,7 @@ export function BriefingMision({ misionId, mision, datos, resumenSugeridos }: Pr
     setError(null);
     setResultado(null);
     try {
-      const asignacion = await asignarEquipo(undefined, {
+      const asignacion = await asignarEquipo(sesion.token, {
         equipoId: Number(equipoId),
         misionId,
       });
