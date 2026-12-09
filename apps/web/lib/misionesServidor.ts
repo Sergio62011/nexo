@@ -7,25 +7,27 @@ function esObjeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === "object" && valor !== null && !Array.isArray(valor);
 }
 
+function motivoMisionInvalida(valor: unknown): string | undefined {
+  if (!esObjeto(valor)) return "el resultado no es un objeto";
+  if (!Number.isInteger(valor.id) || Number(valor.id) < 1) return "id no es un entero positivo";
+  if (typeof valor.nombre !== "string") return "nombre no es texto";
+  if (!Number.isInteger(valor.lugarId) || Number(valor.lugarId) < 1) return "lugarId no es un entero positivo";
+  if (typeof valor.riesgo !== "string") return "riesgo no es texto";
+  if (typeof valor.descripcion !== "string") return "descripcion no es texto";
+  if (typeof valor.presupuesto !== "number" || !Number.isFinite(valor.presupuesto) || valor.presupuesto < 1) {
+    return "presupuesto no es un número finito positivo";
+  }
+  if (typeof valor.objetivo !== "number" || !Number.isFinite(valor.objetivo) || valor.objetivo < 1) {
+    return "objetivo no es un número finito positivo";
+  }
+  if (!Array.isArray(valor.rolesRequeridos) || !valor.rolesRequeridos.every((rol) => typeof rol === "string")) {
+    return "rolesRequeridos no es un array de textos";
+  }
+  return undefined;
+}
+
 function esMision(valor: unknown): valor is Mision {
-  if (!esObjeto(valor)) return false;
-  return (
-    Number.isInteger(valor.id) &&
-    Number(valor.id) > 0 &&
-    typeof valor.nombre === "string" &&
-    Number.isInteger(valor.lugarId) &&
-    Number(valor.lugarId) > 0 &&
-    typeof valor.riesgo === "string" &&
-    typeof valor.descripcion === "string" &&
-    typeof valor.presupuesto === "number" &&
-    Number.isFinite(valor.presupuesto) &&
-    valor.presupuesto >= 1 &&
-    typeof valor.objetivo === "number" &&
-    Number.isFinite(valor.objetivo) &&
-    valor.objetivo >= 1 &&
-    Array.isArray(valor.rolesRequeridos) &&
-    valor.rolesRequeridos.every((rol) => typeof rol === "string")
-  );
+  return motivoMisionInvalida(valor) === undefined;
 }
 
 type PaginaMisiones = {
@@ -35,16 +37,24 @@ type PaginaMisiones = {
   results: Mision[];
 };
 
-function interpretarPagina(valor: unknown): PaginaMisiones {
-  if (
-    !esObjeto(valor) ||
-    !Number.isInteger(valor.count) ||
-    (typeof valor.next !== "string" && valor.next !== null) ||
-    (typeof valor.previous !== "string" && valor.previous !== null) ||
-    !Array.isArray(valor.results) ||
-    !valor.results.every(esMision)
-  ) {
-    throw new Error("La API devolvió una página de misiones inválida.");
+function interpretarPagina(valor: unknown, numeroPagina: number): PaginaMisiones {
+  const errorPagina = (motivo: string) =>
+    new Error(`La API devolvió una página de misiones inválida (página ${numeroPagina}): ${motivo}.`);
+  if (!esObjeto(valor)) throw errorPagina("la respuesta no es un objeto");
+  if (!Number.isInteger(valor.count)) throw errorPagina("count no es un entero");
+  if (typeof valor.next !== "string" && valor.next !== null) {
+    throw errorPagina("next no es texto ni null");
+  }
+  if (typeof valor.previous !== "string" && valor.previous !== null) {
+    throw errorPagina("previous no es texto ni null");
+  }
+  if (!Array.isArray(valor.results)) throw errorPagina("results no es una lista");
+  const indiceMisionInvalida = valor.results.findIndex((mision) => !esMision(mision));
+  if (indiceMisionInvalida >= 0) {
+    const motivo = motivoMisionInvalida(valor.results[indiceMisionInvalida]);
+    throw new Error(
+      `Misión ${indiceMisionInvalida + 1} inválida en la página ${numeroPagina}: ${motivo ?? "formato incorrecto"}.`,
+    );
   }
   return {
     count: Number(valor.count),
@@ -57,6 +67,7 @@ function interpretarPagina(valor: unknown): PaginaMisiones {
 async function cargarMisiones(): Promise<Mision[]> {
   const primera = interpretarPagina(
     await cargarCatalogoServidor<unknown>(API_NEXO, "/misiones?pagina=1"),
+    1,
   );
   if (primera.count === 0) return [];
   if (primera.results.length === 0) {
@@ -69,7 +80,8 @@ async function cargarMisiones(): Promise<Mision[]> {
       cargarCatalogoServidor<unknown>(API_NEXO, `/misiones?pagina=${indice + 2}`),
     ),
   );
-  return [primera, ...restantes.map(interpretarPagina)].flatMap((pagina) => pagina.results);
+  return [primera, ...restantes.map((pagina, indice) => interpretarPagina(pagina, indice + 2))]
+    .flatMap((pagina) => pagina.results);
 }
 
 // El contenido es público. Deduplica la carga en el servidor y permite reintentar
