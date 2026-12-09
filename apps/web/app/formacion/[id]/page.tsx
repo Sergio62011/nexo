@@ -4,7 +4,7 @@ import { BriefingMision } from "../../../components/BriefingMision";
 import { ListaCatalogo } from "../../../components/ListaCatalogo";
 import { PanelEquipo } from "../../../components/PanelEquipo";
 import { EscenarioFormacion } from "../../../components/EscenarioFormacion";
-import { resumirEquipo } from "@dominio/resumir";
+import { resumirEquipo, calcularSaldo } from "@dominio/resumir";
 import { consultarMision } from "../../../lib/consultas";
 import { obtenerHeroes } from "../../../lib/servicios";
 import { obtenerMisionesServidor } from "../../../lib/misionesServidor";
@@ -43,6 +43,12 @@ export default async function Formacion({ params }: Props) {
   const resumenSugeridos = resumirEquipo(
     heroesCatalogo.filter((heroe) => idsSugeridos.has(heroe.id)),
   );
+  const saldo = calcularSaldo(
+    100,
+    heroesCatalogo.filter((heroe) => idsSugeridos.has(heroe.id)),
+  );
+  console.log(mision);
+  console.log(saldo);
 
   return (
     <main className={`${styles.sala} tema-formacion`}>
