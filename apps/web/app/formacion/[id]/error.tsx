@@ -12,7 +12,7 @@ export default function ErrorFormacion({
   return (
     <main className={paginaStyles.pagina} role="alert">
       <h1>Conexión interrumpida</h1>
-      <p>{error.message || "No pudimos cargar los datos de la misión."}</p>
+      <p>No pudimos cargar los datos de esta misión. Inténtalo de nuevo en unos segundos.</p>
       <button className="boton-primario" type="button" onClick={reset}>
         Reintentar
       </button>

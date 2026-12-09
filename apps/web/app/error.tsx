@@ -12,7 +12,7 @@ export default function ErrorPage({
   return (
     <main className={paginaStyles.pagina} role="alert">
       <h1>Conexión interrumpida</h1>
-      <p>{error.message || "No pudimos cargar los datos desde el centro de operaciones."}</p>
+      <p>No pudimos completar esta pantalla. Inténtalo de nuevo en unos segundos.</p>
       <button className="boton-primario" type="button" onClick={() => reset()}>
         Reintentar
       </button>

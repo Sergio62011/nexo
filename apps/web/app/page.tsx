@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { etiquetaMision } from "@dominio/etiqueta";
 import { obtenerMisionesServidor } from "@/lib/misionesServidor";
 import portadaStyles from "@/components/Portada.module.css";
@@ -19,7 +20,13 @@ function EsqueletoMisiones() {
 }
 
 async function ListaMisiones() {
-  const misiones = await obtenerMisionesServidor();
+  // Mantiene la portada prerenderizable y carga los datos no-store solo
+  // cuando llega una petición real, dentro del límite Suspense.
+  await connection();
+  const misiones = await obtenerMisionesServidor().catch((fallo: unknown) => {
+    console.error("[Campaña] Falló la carga de misiones en el servidor:", fallo);
+    throw fallo;
+  });
 
   return (
     <section
