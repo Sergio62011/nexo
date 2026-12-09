@@ -17,7 +17,7 @@ export function EscenarioFormacion({ mision, heroes }: Props) {
       <div className={styles.rotulo}>
         <span>Cuartel de operaciones</span>
         <span>
-          {ids.length} / 4 unidades · {mision.riesgo}
+          {ids.length} / 4 unidades · {mision.riesgo ?? "Riesgo no especificado"}
         </span>
       </div>
       <div className={styles.plazas}>

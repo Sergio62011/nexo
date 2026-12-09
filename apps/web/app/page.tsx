@@ -59,7 +59,9 @@ async function ListaMisiones() {
                       style={{ objectPosition: `${((mision.id - 1) % 3) * 50}% 55%` }}
                     />
                     <span className={misionStyles.badges}>
-                      <span className={misionStyles.riesgo}>Riesgo {mision.riesgo.toLowerCase()}</span>
+                      <span className={misionStyles.riesgo}>
+                        Riesgo {mision.riesgo?.toLowerCase() ?? "no especificado"}
+                      </span>
                     </span>
                   </div>
                   <div className={misionStyles.contenido}>
@@ -68,7 +70,7 @@ async function ListaMisiones() {
                     </p>
                     <h3>{etiqueta.nombre}</h3>
                     <p className={misionStyles.descripcion}>
-                      {mision.descripcion}
+                      {mision.descripcion ?? "Consulta el briefing para conocer las condiciones de esta misión."}
                     </p>
                     <dl className={misionStyles.datos}>
                       <div>

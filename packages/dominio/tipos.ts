@@ -15,8 +15,8 @@ export type Mision = {
   id: number;
   nombre: string;
   lugarId: number;
-  riesgo: string;
-  descripcion: string;
+  riesgo?: string;
+  descripcion?: string;
   presupuesto: number;
   objetivo: number;
   rolesRequeridos: string[];

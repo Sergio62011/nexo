@@ -134,7 +134,7 @@ export function PanelEquipo({ mision, heroes }: Props) {
 
       <section className={styles.mision}>
         <h2>{mision.nombre}</h2>
-        <p>{mision.descripcion}</p>
+        <p>{mision.descripcion ?? "Consulta el briefing para conocer las condiciones de esta misión."}</p>
         <Link href="#briefing-mision">Ver requisitos de esta misión ↗</Link>
       </section>
 
@@ -154,7 +154,7 @@ export function PanelEquipo({ mision, heroes }: Props) {
       <dl className={styles.datosMision}>
         <div>
           <dt>Riesgo</dt>
-          <dd>{mision.riesgo}</dd>
+          <dd>{mision.riesgo ?? "No especificado"}</dd>
         </div>
         <div>
           <dt>Objetivo</dt>
