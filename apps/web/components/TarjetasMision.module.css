@@ -60,7 +60,7 @@
 }
 
 .tarjeta:hover {
-  transform: translateY(-3px);
+  transform: translateY(calc(var(--espacio-1) * -1));
   border-color: var(--color-borde-fuerte);
   box-shadow: var(--sombra-elevada);
 }
@@ -81,16 +81,10 @@
   inset: 35% 0 0;
   background: linear-gradient(0deg, var(--color-fondo-profundo), transparent);
   content: "";
-  opacity: 0.64;
 }
 
 .imagen {
   object-fit: cover;
-  transition: transform var(--duracion-lenta) var(--curva-nexo);
-}
-
-.tarjeta:hover .imagen {
-  transform: scale(1.04);
 }
 
 .badges {

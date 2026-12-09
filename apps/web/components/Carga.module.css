@@ -16,8 +16,8 @@
 }
 
 @keyframes pulso {
-  from { opacity: 0.55; }
-  to { opacity: 1; }
+  from { background-color: var(--color-superficie); }
+  to { background-color: var(--color-superficie-elevada); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,10 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import type { CSSProperties } from "react";
+import { useState } from "react";
 import type { Heroe } from "@dominio/tipos";
 import { useEquipo } from "../context/equipo";
 import { EnlaceHeroe } from "./EnlaceHeroe";
+import { ExpedienteHeroe } from "./ExpedienteHeroe";
 import styles from "./TarjetaHeroe.module.css";
 
 const ATLAS_CUERPOS =
@@ -17,6 +18,7 @@ type Props = {
 
 export function TarjetaHeroe({ heroe, seleccionada: seleccionadaProp }: Props) {
   const { ids, despachar } = useEquipo();
+  const [expedienteAbierto, setExpedienteAbierto] = useState(false);
   const seleccionada = seleccionadaProp ?? ids.includes(heroe.id);
   const estiloRetrato: CSSProperties | undefined = heroe.arte
     ? {
@@ -30,23 +32,34 @@ export function TarjetaHeroe({ heroe, seleccionada: seleccionadaProp }: Props) {
     <article
       className={`${styles.tarjeta} ${seleccionada ? styles.seleccionada : ""}`}
       aria-label={`Héroe ${heroe.nombre}${seleccionada ? ", seleccionado" : ""}`}
+      onClick={(evento) => {
+        if (evento.target instanceof Element && evento.target.closest("button, a, dialog")) {
+          return;
+        }
+        setExpedienteAbierto(true);
+      }}
     >
       <div className={styles.imagen}>
         {heroe.arte && (
-          <div
+          <button
             className={styles.retrato}
-            role="img"
-            aria-label={`Cuerpo completo de ${heroe.nombre}`}
+            type="button"
+            aria-label={`Abrir expediente de ${heroe.nombre}`}
             style={estiloRetrato}
+            onClick={() => setExpedienteAbierto(true)}
           />
         )}
         <span className={styles.rol}>{heroe.rol}</span>
         {seleccionada ? (
           <span className={styles.enEquipo}>En tu equipo</span>
         ) : (
-          <Link className={styles.expediente} href={`/heroes/${heroe.id}`}>
+          <button
+            className={styles.expediente}
+            type="button"
+            onClick={() => setExpedienteAbierto(true)}
+          >
             Ver expediente ↗
-          </Link>
+          </button>
         )}
       </div>
       <div className={styles.cuerpo}>
@@ -54,7 +67,7 @@ export function TarjetaHeroe({ heroe, seleccionada: seleccionadaProp }: Props) {
           <div>
             <p className={styles.tipo}>{heroe.poder ?? "Agente NEXO"}</p>
             <h3 className={styles.nombre}>
-              <EnlaceHeroe heroe={heroe} />
+              <EnlaceHeroe heroe={heroe} onSeleccionar={() => setExpedienteAbierto(true)} />
             </h3>
           </div>
           <p className={styles.coste}>
@@ -88,6 +101,14 @@ export function TarjetaHeroe({ heroe, seleccionada: seleccionadaProp }: Props) {
           </button>
         </div>
       </div>
+      {expedienteAbierto && (
+        <ExpedienteHeroe
+          heroe={heroe}
+          seleccionada={seleccionada}
+          onCerrar={() => setExpedienteAbierto(false)}
+          onReclutar={() => despachar({ tipo: seleccionada ? "retirar" : "añadir", id: heroe.id })}
+        />
+      )}
     </article>
   );
 }

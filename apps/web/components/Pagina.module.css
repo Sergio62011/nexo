@@ -23,6 +23,17 @@
   padding: var(--espacio-4) var(--margen-pagina) var(--espacio-5);
 }
 
+.volverCampana {
+  color: var(--color-acento-hover);
+  text-decoration: none;
+  text-underline-offset: var(--espacio-1);
+}
+
+.volverCampana:hover {
+  color: var(--color-acento);
+  text-decoration: underline;
+}
+
 .columnas {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);

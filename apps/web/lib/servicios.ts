@@ -49,20 +49,21 @@ export function obtenerHeroes(pagina: number): Promise<Pagina<Heroe>> {
   return solicitarJson<Pagina<Heroe>>(`/heroes?pagina=${encodeURIComponent(pagina)}`);
 }
 
-export function obtenerHeroe(id: number): Promise<Heroe> {
-  return solicitarJson<Heroe>(`/heroes/${encodeURIComponent(id)}`);
+export function obtenerHeroe(id: number, signal?: AbortSignal): Promise<Heroe> {
+  return solicitarJson<Heroe>(`/heroes/${encodeURIComponent(id)}`, { signal });
 }
 
 export function crearEquipo<TDatos, TResult = unknown>(
-  token: string,
+  token: string | undefined,
   datos: TDatos,
 ): Promise<TResult> {
   return solicitarJson<TResult>("/equipos", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
+    credentials: "include",
     body: JSON.stringify(datos),
   });
 }

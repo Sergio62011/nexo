@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import type { Heroe, Mision } from "@dominio/tipos";
 import { resumirEquipo } from "@dominio/resumir";
 import { useForm, useWatch } from "react-hook-form";
@@ -14,6 +15,15 @@ import { interpretarEquipo } from "../lib/respuestaEquipo";
 import styles from "./PanelEquipo.module.css";
 
 type Props = { mision: Mision; heroes: Heroe[] };
+
+function estiloArteMiniatura(heroe: Heroe): CSSProperties | undefined {
+  if (!heroe.arte) return undefined;
+  return {
+    backgroundImage: `url("${heroe.arte.retrato}")`,
+    backgroundSize: `${heroe.arte.columnas * 100}% ${heroe.arte.filas * 100}%`,
+    backgroundPosition: `${heroe.arte.columnas > 1 ? (heroe.arte.columna / (heroe.arte.columnas - 1)) * 100 : 0}% ${heroe.arte.filas > 1 ? (heroe.arte.fila / (heroe.arte.filas - 1)) * 100 : 0}%`,
+  };
+}
 
 export function PanelEquipo({ mision, heroes }: Props) {
   const { ids, despachar } = useEquipo();
@@ -83,7 +93,7 @@ export function PanelEquipo({ mision, heroes }: Props) {
     setErrorFormato(null);
     setResultado(null);
     try {
-      const respuesta = await crearEquipo(sesion.token, validacion.data);
+      const respuesta = await crearEquipo(undefined, validacion.data);
       const interpretado = interpretarEquipo(respuesta);
       if (!interpretado.ok) {
         setErrorFormato(interpretado.error);
@@ -172,9 +182,18 @@ export function PanelEquipo({ mision, heroes }: Props) {
               <li key={heroe?.id ?? `plaza-${indice}`}>
                 {heroe ? (
                   <div className={styles.plazaOcupada}>
-                    <span className={styles.iconoPlaza} aria-hidden="true">
-                      ✓
-                    </span>
+                    {heroe.arte ? (
+                      <span
+                        className={`${styles.iconoPlaza} ${styles.retratoPlaza}`}
+                        role="img"
+                        aria-label={`Retrato de ${heroe.nombre}`}
+                        style={estiloArteMiniatura(heroe)}
+                      />
+                    ) : (
+                      <span className={styles.iconoPlaza} aria-hidden="true">
+                        {heroe.nombre.slice(0, 1)}
+                      </span>
+                    )}
                     <span className={styles.nombrePlaza}>
                       <strong>{heroe.nombre}</strong>
                       <small>{heroe.rol}</small>

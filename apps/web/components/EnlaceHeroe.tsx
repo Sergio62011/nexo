@@ -1,3 +1,5 @@
+"use client";
+
 import styles from "./EnlaceHeroe.module.css";
 
 type HeroeEnlace = { id: number; nombre: string };
@@ -9,9 +11,31 @@ export function rutaHeroe(id: number): string {
   return `/heroes/${id}`;
 }
 
-export function EnlaceHeroe({ heroe }: { heroe: HeroeEnlace }) {
+export function EnlaceHeroe({
+  heroe,
+  onSeleccionar,
+}: {
+  heroe: HeroeEnlace;
+  onSeleccionar?: () => void;
+}) {
   return (
-    <a className={styles.enlace} href={rutaHeroe(heroe.id)}>
+    <a
+      className={styles.enlace}
+      href={rutaHeroe(heroe.id)}
+      onClick={(evento) => {
+        if (
+          !onSeleccionar ||
+          evento.metaKey ||
+          evento.ctrlKey ||
+          evento.shiftKey ||
+          evento.altKey
+        ) {
+          return;
+        }
+        evento.preventDefault();
+        onSeleccionar();
+      }}
+    >
       {heroe.nombre}
     </a>
   );

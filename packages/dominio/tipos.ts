@@ -3,6 +3,7 @@ export type Heroe = {
   nombre: string;
   rol: string;
   poder?: string;
+  descripcion?: string;
   coste: number;
   fuerza: number;
   inteligencia: number;

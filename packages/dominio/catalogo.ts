@@ -6,6 +6,7 @@ export const HeroeSchema = z.object({
   nombre: z.string(),
   rol: z.string(),
   poder: z.string().optional(),
+  descripcion: z.string().optional(),
   coste: z.number(),
   fuerza: z.number(),
   inteligencia: z.number(),

@@ -41,8 +41,8 @@ export function RestEquipos() {
     setError(null);
     try {
       const [listaEquipos, listaAsignaciones] = await Promise.all([
-        listarEquipos(sesion.token),
-        listarAsignaciones(sesion.token),
+        listarEquipos(),
+        listarAsignaciones(),
       ]);
       setEquipos(listaEquipos);
       setAsignaciones(listaAsignaciones);
@@ -123,7 +123,7 @@ export function RestEquipos() {
       return;
     }
     void ejecutar(async () => {
-      const respuesta = await crearEquipo(sesion.token, resultado.data);
+      const respuesta = await crearEquipo(undefined, resultado.data);
       const interpretado = interpretarEquipo(respuesta);
       if (!interpretado.ok) {
         throw new Error(`Formato de respuesta: ${interpretado.error}`);
@@ -136,7 +136,7 @@ export function RestEquipos() {
     evento.preventDefault();
     if (!sesion) return;
     void ejecutar(() =>
-      crearAsignacion(sesion.token, { equipoId: Number(equipoId), misionId: Number(misionId) }),
+      crearAsignacion(undefined, { equipoId: Number(equipoId), misionId: Number(misionId) }),
     );
   }
 
@@ -198,7 +198,7 @@ export function RestEquipos() {
               className="boton-primario"
               type="button"
               disabled={cargando}
-              onClick={() => void ejecutar(() => obtenerEquipo(sesion.token, equipo.id))}
+              onClick={() => void ejecutar(() => obtenerEquipo(undefined, equipo.id))}
             >
               Consultar
             </button>
@@ -208,7 +208,7 @@ export function RestEquipos() {
               disabled={cargando}
               onClick={() =>
                 void ejecutar(() =>
-                  actualizarEquipo(sesion.token, equipo.id, {
+                  actualizarEquipo(undefined, equipo.id, {
                     nombre: `${equipo.nombre} · editado`,
                   }),
                 )
@@ -222,7 +222,7 @@ export function RestEquipos() {
               disabled={cargando}
               onClick={() =>
                 void ejecutar(() =>
-                  reemplazarEquipo(sesion.token, equipo.id, {
+                  reemplazarEquipo(undefined, equipo.id, {
                     nombre: equipo.nombre,
                     integrantes: equipo.integrantes,
                   }),
@@ -235,7 +235,7 @@ export function RestEquipos() {
               className="boton-primario"
               type="button"
               disabled={cargando}
-              onClick={() => void ejecutar(() => eliminarEquipo(sesion.token, equipo.id))}
+              onClick={() => void ejecutar(() => eliminarEquipo(undefined, equipo.id))}
             >
               Eliminar
             </button>
@@ -276,7 +276,7 @@ export function RestEquipos() {
               className="boton-primario"
               type="button"
               disabled={cargando}
-              onClick={() => void ejecutar(() => obtenerAsignacion(sesion.token, asignacion.id))}
+              onClick={() => void ejecutar(() => obtenerAsignacion(undefined, asignacion.id))}
             >
               Consultar
             </button>
@@ -286,7 +286,7 @@ export function RestEquipos() {
               disabled={cargando}
               onClick={() =>
                 void ejecutar(() =>
-                  actualizarAsignacion(sesion.token, asignacion.id, {
+                  actualizarAsignacion(undefined, asignacion.id, {
                     misionId: asignacion.misionId === 1 ? 2 : 1,
                   }),
                 )
@@ -300,7 +300,7 @@ export function RestEquipos() {
               disabled={cargando}
               onClick={() =>
                 void ejecutar(() =>
-                  reemplazarAsignacion(sesion.token, asignacion.id, {
+                  reemplazarAsignacion(undefined, asignacion.id, {
                     equipoId: asignacion.equipoId,
                     misionId: asignacion.misionId,
                   }),
@@ -313,7 +313,7 @@ export function RestEquipos() {
               className="boton-primario"
               type="button"
               disabled={cargando}
-              onClick={() => void ejecutar(() => eliminarAsignacion(sesion.token, asignacion.id))}
+              onClick={() => void ejecutar(() => eliminarAsignacion(undefined, asignacion.id))}
             >
               Eliminar
             </button>

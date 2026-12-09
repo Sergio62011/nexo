@@ -10,7 +10,7 @@ select {
 }
 
 button {
-  min-height: 2.75rem;
+  min-height: var(--espacio-7);
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-md);
   padding: var(--espacio-2) var(--espacio-4);
@@ -18,18 +18,20 @@ button {
 }
 
 button:active {
-  transform: translateY(1px);
+  transform: translateY(calc(var(--espacio-1) / 4));
 }
 
 button:disabled {
   cursor: not-allowed;
-  opacity: 0.65;
+  border-color: var(--color-borde);
+  background: var(--color-superficie);
+  color: var(--color-texto-tenue);
 }
 
 input,
 select {
   width: 100%;
-  min-height: 2.875rem;
+  min-height: var(--espacio-7);
   border: 1px solid var(--color-borde-fuerte);
   border-radius: var(--radio-md);
   padding: var(--espacio-2) var(--espacio-3);
@@ -166,7 +168,7 @@ h2 {
 }
 
 .tarjeta-heroe:hover {
-  transform: translateY(-3px);
+  transform: translateY(calc(var(--espacio-1) * -1));
   border-color: var(--color-acento);
   box-shadow: var(--sombra-elevada);
 }
@@ -223,7 +225,7 @@ h2 {
 }
 
 .catalogo-panel ul button {
-  min-height: 2.5rem;
+  min-height: calc(var(--espacio-6) + var(--espacio-2));
 }
 
 .dialogo {

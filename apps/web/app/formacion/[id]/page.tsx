@@ -46,7 +46,9 @@ export default async function Formacion({ params }: Props) {
   return (
     <main className={`${styles.sala} tema-formacion`}>
       <div className={styles.cabeceraSala}>
-        <Link href="/">← Volver a la campaña</Link>
+        <Link className={styles.volverCampana} href="/">
+          ← Volver a la campaña
+        </Link>
         <header className={styles.cabeceraFormacion}>
           <div>
             <p className="kicker">Preparación del escuadrón</p>

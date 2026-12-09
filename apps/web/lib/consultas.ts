@@ -69,6 +69,7 @@ async function ejecutar(
   const respuesta = await fetch(URL_GRAPHQL, {
     method: "POST",
     headers,
+    credentials: "include",
     body: JSON.stringify({ query, variables }),
     cache: "no-store",
   });
@@ -118,7 +119,7 @@ export async function consultarMision(id: number): Promise<MisionGraphQL> {
 }
 
 export async function asignarEquipo(
-  token: string,
+  token: string | undefined,
   input: EntradaAsignarEquipo,
 ): Promise<AsignacionGraphQL> {
   const data = await ejecutar(MUTACION_ASIGNAR, { input }, token);

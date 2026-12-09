@@ -1,9 +1,10 @@
 .enlace {
   color: var(--color-acento);
-  text-decoration: underline;
-  text-underline-offset: var(--espacio-1);
+  text-decoration: none;
 }
 
 .enlace:hover {
   color: var(--color-acento-hover);
+  text-decoration: underline;
+  text-underline-offset: var(--espacio-1);
 }

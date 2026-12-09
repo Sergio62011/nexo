@@ -24,6 +24,8 @@ function mensajeDeApi(cuerpo: unknown): string | undefined {
 async function solicitar<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
   const respuesta = await fetch(`${API}${ruta}`, {
     ...opciones,
+    // Permite que la API establezca y reciba su cookie de sesión HttpOnly.
+    credentials: "include",
     headers: {
       ...(opciones.body ? { "Content-Type": "application/json" } : {}),
       ...(opciones.headers as Record<string, string> | undefined),
@@ -95,17 +97,17 @@ export function iniciarSesion(datos: Credenciales): Promise<Sesion> {
   return solicitarSesion("/auth/login", datos);
 }
 
-export async function obtenerUsuarioActual(token: string): Promise<Usuario> {
+export async function obtenerUsuarioActual(token?: string): Promise<Usuario> {
   const valor: unknown = await solicitar("/auth/me", {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
   });
   if (!esUsuario(valor)) throw new Error("Respuesta inválida");
   return valor;
 }
 
-export async function cerrarSesion(token: string): Promise<void> {
+export async function cerrarSesion(token?: string): Promise<void> {
   await solicitar<undefined>("/auth/logout", {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
   });
 }

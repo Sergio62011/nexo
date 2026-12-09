@@ -16,10 +16,10 @@
   width: fit-content;
   color: var(--color-texto);
   font-family: var(--fuente-titulo);
-  font-size: 2rem;
+  font-size: var(--texto-xl);
   font-weight: 700;
-  letter-spacing: -0.06em;
-  line-height: 1;
+  letter-spacing: var(--interletra-titulo);
+  line-height: var(--altura-linea-titulo);
   text-decoration: none;
 }
 
@@ -132,7 +132,7 @@
   }
 
   .marca small {
-    font-size: 0.5rem;
+    font-size: var(--texto-xs);
   }
 
   .navegacion {

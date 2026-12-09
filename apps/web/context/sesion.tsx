@@ -14,30 +14,31 @@ import { obtenerUsuarioActual } from "../lib/autenticacion";
 import type { Sesion, Usuario } from "../lib/autenticacion";
 export type { Sesion, Usuario } from "../lib/autenticacion";
 
+/** Sesión de interfaz: el token no se conserva en JavaScript. */
+export type SesionActiva = { usuario: Usuario };
+
 type ValorSesion = {
-  sesion: Sesion | null;
+  sesion: SesionActiva | null;
   guardarSesion: (sesion: Sesion) => void;
   limpiarSesion: () => void;
 };
 
 const SesionContext = createContext<ValorSesion | null>(null);
 
-// La API docente pide guardar el token solo en memoria: nada de localStorage
-// ni cookies. Al recargar, la persona vuelve a iniciar sesión (paso 19).
+// La cookie la establece la API; el navegador la mantiene fuera del alcance de JS.
 export function SesionProveedor({ children }: { children: ReactNode }) {
-  const [sesion, setSesion] = useState<Sesion | null>(null);
+  const [sesion, setSesion] = useState<SesionActiva | null>(null);
   const revision = useRef(0);
 
   useEffect(() => {
-    if (!sesion) return;
-    const token = sesion.token;
     const revisionActual = ++revision.current;
     let activa = true;
 
-    void obtenerUsuarioActual(token)
+    // En el primer render recuperamos la sesión usando la cookie HttpOnly.
+    void obtenerUsuarioActual()
       .then((usuario) => {
         if (!activa || revision.current !== revisionActual) return;
-        setSesion((actual) => (actual?.token === token ? { ...actual, usuario } : actual));
+        setSesion({ usuario });
       })
       .catch((fallo: unknown) => {
         if (!activa || revision.current !== revisionActual) return;
@@ -55,11 +56,13 @@ export function SesionProveedor({ children }: { children: ReactNode }) {
       activa = false;
       if (revision.current === revisionActual) revision.current += 1;
     };
-  }, [sesion?.token]);
+  }, []);
 
   const guardarSesion = useCallback((nuevaSesion: Sesion) => {
     revision.current += 1;
-    setSesion(nuevaSesion);
+    // El token solo vive en la respuesta de login. La persistencia corresponde
+    // a la cookie HttpOnly que establece la API mediante Set-Cookie.
+    setSesion({ usuario: nuevaSesion.usuario });
   }, []);
 
   const limpiarSesion = useCallback(() => {
