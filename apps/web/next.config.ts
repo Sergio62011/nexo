@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
     root: path.join(__dirname, "../.."),
     // Los módulos compartidos viven fuera de apps/web; resuelve Zod desde
     // las dependencias instaladas en la raíz de Next dentro de Vercel.
-    resolveAlias: { zod: "apps/web/node_modules/zod" },
+    resolveAlias: { zod: "./node_modules/zod" },
   },
   images: {
     remotePatterns: [
