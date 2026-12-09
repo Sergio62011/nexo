@@ -25,6 +25,7 @@ export function ListaCatalogo({ inicial, mision }: Props) {
       if (orden === "potencia") {
         return b.fuerza + b.inteligencia + b.velocidad - (a.fuerza + a.inteligencia + a.velocidad);
       }
+      if (orden === "velocidad") return b.velocidad - a.velocidad;
       if (orden === "coste") return a.coste - b.coste;
       return a.nombre.localeCompare(b.nombre, "es");
     });
@@ -63,6 +64,7 @@ export function ListaCatalogo({ inicial, mision }: Props) {
             onChange={(evento) => setOrden(evento.target.value)}
           >
             <option value="nombre">Nombre A–Z</option>
+            <option value="velocidad">Mayor velocidad</option>
             <option value="potencia">Mayor potencia</option>
             <option value="coste">Menor coste</option>
           </select>

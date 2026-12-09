@@ -89,7 +89,8 @@ export function PanelEquipo({ mision, heroes }: Props) {
   async function guardarEquipo(datosFormulario: DatosEquipo) {
     if (!sesion || cargando) return;
     if (!cumpleRequisitos && !equipoPendiente) {
-      setErrorServidor("Completa las plazas, el presupuesto, la potencia y los roles requeridos antes de guardar.");
+      const faltantes = requisitos.filter((requisito) => !requisito.cumple).map((requisito) => requisito.texto);
+      setErrorServidor(`No se envió el equipo. Corrige estos requisitos: ${faltantes.join("; ")}.`);
       return;
     }
     const validacion = equipoSchema.safeParse(datosFormulario);
@@ -99,44 +100,114 @@ export function PanelEquipo({ mision, heroes }: Props) {
     setErrorServidor(null);
     setErrorFormato(null);
     setResultado(null);
+    let equipoConfirmado = equipoPendiente;
     try {
-      let equipo = equipoPendiente;
-      if (!equipo) {
+      if (!equipoConfirmado) {
         const respuesta = await crearEquipo(sesion.token, validacion.data);
         const interpretado = interpretarEquipo(respuesta);
         if (!interpretado.ok) {
           setErrorFormato(interpretado.error);
           return;
         }
-        equipo = interpretado.equipo;
-        setEquipoPendiente(equipo);
+        equipoConfirmado = interpretado.equipo;
+        setEquipoPendiente(equipoConfirmado);
       }
-      await crearAsignacion(sesion.token, { equipoId: equipo.id, misionId: mision.id });
+      await crearAsignacion(sesion.token, {
+        equipoId: equipoConfirmado.id,
+        misionId: mision.id,
+      });
       setResultado(
-        `Equipo «${equipo.nombre}» guardado y asignado a «${mision.nombre}».`,
+        `Equipo «${equipoConfirmado.nombre}» guardado y asignado a «${mision.nombre}».`,
       );
       setEquipoPendiente(null);
       reset({ nombre: "", integrantes: ids.length > 0 ? ids : [0, 0] });
     } catch (fallo) {
+      const detalle =
+        fallo instanceof TypeError
+          ? "No hubo conexión con NEXO."
+          : typeof fallo === "object" &&
+              fallo !== null &&
+              "status" in fallo &&
+              typeof fallo.status === "number"
+            ? `HTTP ${fallo.status}: ${fallo instanceof Error ? fallo.message : "Solicitud rechazada."}`
+            : fallo instanceof Error
+              ? fallo.message
+              : "La solicitud fue rechazada.";
       if (
         typeof fallo === "object" &&
         fallo !== null &&
         "status" in fallo &&
         fallo.status === 401
       ) {
+        if (equipoConfirmado) {
+          setErrorServidor(
+            `El equipo «${equipoConfirmado.nombre}» sí se guardó, pero la sesión expiró antes de asignarlo a la misión. Inicia sesión para reintentar.`,
+          );
+        }
         limpiarSesion();
         return;
       }
       setErrorServidor(
-        fallo instanceof TypeError
-          ? "No hubo conexión con NEXO. El equipo no se confirmó; puedes reintentar."
-          : fallo instanceof Error
-            ? fallo.message
-            : "No se pudo guardar el equipo.",
+        equipoConfirmado
+          ? `El equipo «${equipoConfirmado.nombre}» sí se guardó, pero falló la asignación a «${mision.nombre}». ${detalle}`
+          : `No se pudo guardar el equipo. ${detalle}`,
       );
     } finally {
       setCargando(false);
     }
+  }
+
+  async function reintentarAsignacion() {
+    if (!sesion || !equipoPendiente || cargando) return;
+    setCargando(true);
+    setErrorServidor(null);
+    setResultado(null);
+    try {
+      await crearAsignacion(sesion.token, {
+        equipoId: equipoPendiente.id,
+        misionId: mision.id,
+      });
+      setResultado(
+        `Equipo «${equipoPendiente.nombre}» guardado y asignado a «${mision.nombre}».`,
+      );
+      setEquipoPendiente(null);
+      reset({ nombre: "", integrantes: ids.length > 0 ? ids : [0, 0] });
+    } catch (fallo) {
+      const detalle =
+        typeof fallo === "object" &&
+        fallo !== null &&
+        "status" in fallo &&
+        typeof fallo.status === "number"
+          ? `HTTP ${fallo.status}: ${fallo instanceof Error ? fallo.message : "Solicitud rechazada."}`
+          : fallo instanceof Error
+            ? fallo.message
+            : "No se pudo conectar con NEXO.";
+      if (
+        typeof fallo === "object" &&
+        fallo !== null &&
+        "status" in fallo &&
+        fallo.status === 401
+      ) {
+        setErrorServidor(
+          `El equipo «${equipoPendiente.nombre}» sigue guardado, pero la sesión expiró. Inicia sesión para reintentar la asignación.`,
+        );
+        limpiarSesion();
+      } else {
+        setErrorServidor(
+          `El equipo «${equipoPendiente.nombre}» sí está guardado; no se pudo completar la asignación. ${detalle}`,
+        );
+      }
+    } finally {
+      setCargando(false);
+    }
+  }
+
+  function formularioInvalido() {
+    setErrorServidor(
+      ids.length < 2
+        ? "Recluta al menos dos héroes antes de guardar el equipo."
+        : "Revisa el nombre del equipo y los campos marcados antes de volver a intentar.",
+    );
   }
 
   return (
@@ -303,7 +374,7 @@ export function PanelEquipo({ mision, heroes }: Props) {
 
       <details className={styles.guardar}>
         <summary>Guardar formación en NEXO</summary>
-        <form className={styles.formulario} onSubmit={handleSubmit(guardarEquipo)} noValidate>
+        <form className={styles.formulario} onSubmit={handleSubmit(guardarEquipo, formularioInvalido)} noValidate>
           <label htmlFor="nombre-equipo">Nombre del equipo</label>
           <input
             id="nombre-equipo"
@@ -334,7 +405,7 @@ export function PanelEquipo({ mision, heroes }: Props) {
               </Link>
             </p>
           ) : (
-            <button className="boton-primario" type="submit" disabled={cargando || (!cumpleRequisitos && !equipoPendiente)}>
+            <button className="boton-primario" type="submit" disabled={cargando}>
               {cargando ? "Guardando y asignando…" : equipoPendiente ? "Reintentar asignación" : "Guardar equipo y asignar misión"}
             </button>
           )}
@@ -354,7 +425,7 @@ export function PanelEquipo({ mision, heroes }: Props) {
         <div className={styles.error} role="alert">
           <p>{errorServidor}</p>
           {equipoPendiente && (
-            <button className="boton-primario" type="button" onClick={() => void handleSubmit(guardarEquipo)()}>
+            <button className="boton-primario" type="button" disabled={cargando} onClick={() => void reintentarAsignacion()}>
               Reintentar asignación del equipo guardado
             </button>
           )}

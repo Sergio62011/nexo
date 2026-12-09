@@ -1,0 +1,237 @@
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: start;
+  gap: var(--espacio-5);
+}
+
+.formularioPanel,
+.listaMisiones,
+.aviso {
+  display: grid;
+  gap: var(--espacio-5);
+  min-width: 0;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  padding: var(--espacio-5);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-elevada);
+}
+
+.cabeceraPanel,
+.cabeceraLista {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+}
+
+.cabeceraPanel > div,
+.cabeceraLista > div {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.cabeceraPanel h2,
+.cabeceraLista h2,
+.cabeceraPanel p,
+.cabeceraLista p {
+  margin: 0;
+}
+
+.cabeceraPanel h2,
+.cabeceraLista h2 {
+  font-size: var(--texto-xl);
+}
+
+.cabeceraPanel > div > p:last-child {
+  max-width: 55ch;
+  color: var(--color-texto-suave);
+}
+
+.insignia {
+  flex: 0 0 auto;
+  border-radius: var(--radio-pildora);
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-superficie-activa);
+  color: var(--color-acento);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+.formulario {
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+.formulario input:not([type="checkbox"]),
+.formulario select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--espacio-7);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--color-fondo-profundo);
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.formulario input::placeholder {
+  color: var(--color-texto-tenue);
+}
+
+.camposNumericos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-4);
+}
+
+.camposNumericos > div {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  margin: 0;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-3) var(--espacio-4);
+}
+
+.roles legend {
+  padding-inline: var(--espacio-2);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.roles label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  border-radius: var(--radio-pildora);
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-superficie-elevada);
+  cursor: pointer;
+}
+
+.roles input {
+  accent-color: var(--color-acento);
+}
+
+.error,
+.exito {
+  border: 1px solid var(--color-peligro);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto-peligro);
+}
+
+.error p,
+.exito p {
+  margin: 0;
+}
+
+.exito {
+  border-color: var(--color-borde-fuerte);
+  color: var(--color-texto);
+}
+
+.botonSecundario {
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto);
+  font: inherit;
+  cursor: pointer;
+}
+
+.listaMisiones > ul {
+  display: grid;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listaMisiones li {
+  display: grid;
+  gap: var(--espacio-3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-4);
+  background: var(--color-superficie-elevada);
+}
+
+.listaMisiones li > div {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.listaMisiones li p,
+.listaMisiones li h3 {
+  margin: 0;
+}
+
+.listaMisiones li h3 {
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+}
+
+.listaMisiones li p:last-child {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.listaMisiones li a,
+.aviso a {
+  width: fit-content;
+  color: var(--color-acento);
+  font-weight: 700;
+  text-underline-offset: var(--espacio-1);
+}
+
+.vacio {
+  border: 1px dashed var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-4);
+  color: var(--color-texto-suave);
+}
+
+.aviso {
+  justify-items: start;
+  max-width: 48rem;
+}
+
+.aviso p {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+@media (max-width: 56.25rem) {
+  .panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 37.5rem) {
+  .formularioPanel,
+  .listaMisiones,
+  .aviso {
+    padding: var(--espacio-4);
+  }
+
+  .cabeceraPanel,
+  .cabeceraLista {
+    flex-direction: column;
+  }
+
+  .camposNumericos {
+    grid-template-columns: 1fr;
+  }
+}

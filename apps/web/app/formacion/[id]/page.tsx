@@ -9,6 +9,7 @@ import { consultarMision } from "../../../lib/consultas";
 import { obtenerHeroes } from "../../../lib/servicios";
 import { obtenerMisionesServidor } from "../../../lib/misionesServidor";
 import styles from "../../../components/Pagina.module.css";
+import { FormacionMisionPropia } from "../../../components/FormacionMisionPropia";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -19,7 +20,7 @@ export default async function Formacion({ params }: Props) {
 
   const misiones = await obtenerMisionesServidor();
   const datosMision = misiones.find((mision) => mision.id === misionId);
-  if (!datosMision) notFound();
+  if (!datosMision) return <FormacionMisionPropia id={misionId} />;
 
   const [mision, paginaInicial] = await Promise.all([consultarMision(misionId), obtenerHeroes(1)]);
   const cantidadPaginas = Math.ceil(

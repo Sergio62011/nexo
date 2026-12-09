@@ -95,8 +95,8 @@ async function ejecutar(
   return cuerpo.data;
 }
 
-export async function consultarMision(id: number): Promise<MisionGraphQL> {
-  const data = await ejecutar(CONSULTA_MISION, { id });
+export async function consultarMision(id: number, token?: string): Promise<MisionGraphQL> {
+  const data = await ejecutar(CONSULTA_MISION, { id }, token);
   const mision = data.mision;
   if (!esObjeto(mision)) throw new Error("Respuesta inválida");
   const lugar = mision.lugar;
