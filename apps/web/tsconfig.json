@@ -20,7 +20,8 @@
     ],
     "paths": {
       "@/*": ["./*"],
-      "@dominio/*": ["../../packages/dominio/*"]
+      "@dominio/*": ["../../packages/dominio/*"],
+      "zod": ["./node_modules/zod"]
     }
   },
   "include": [
