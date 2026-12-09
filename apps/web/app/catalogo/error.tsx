@@ -1,5 +1,7 @@
 "use client";
 
+import paginaStyles from "@/components/Pagina.module.css";
+
 export default function ErrorCatalogo({
   error,
   reset,
@@ -14,10 +16,10 @@ export default function ErrorCatalogo({
       : "Error de conexión. No se recibió respuesta HTTP. Comprueba tu conexión y reintenta.";
 
   return (
-    <main className="pagina" role="alert">
+    <main className={paginaStyles.pagina} role="alert">
       <h1>No se pudo cargar el catálogo</h1>
       <p>{mensaje}</p>
-      <button type="button" onClick={reset}>
+      <button className="boton-primario" type="button" onClick={reset}>
         Reintentar
       </button>
     </main>

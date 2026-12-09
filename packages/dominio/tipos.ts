@@ -2,6 +2,7 @@ export type Heroe = {
   id: number;
   nombre: string;
   rol: string;
+  poder?: string;
   coste: number;
   fuerza: number;
   inteligencia: number;
@@ -12,6 +13,9 @@ export type Heroe = {
 export type Mision = {
   id: number;
   nombre: string;
+  lugarId: number;
+  riesgo: string;
+  descripcion: string;
   presupuesto: number;
   objetivo: number;
   rolesRequeridos: string[];

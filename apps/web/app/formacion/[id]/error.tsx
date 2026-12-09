@@ -1,5 +1,7 @@
 "use client";
 
+import paginaStyles from "@/components/Pagina.module.css";
+
 export default function ErrorFormacion({
   error,
   reset,
@@ -8,10 +10,10 @@ export default function ErrorFormacion({
   reset: () => void;
 }) {
   return (
-    <main className="pagina" role="alert">
-      <h1>No se pudo cargar la misión</h1>
-      <p>{error.message}</p>
-      <button type="button" onClick={reset}>
+    <main className={paginaStyles.pagina} role="alert">
+      <h1>Conexión interrumpida</h1>
+      <p>{error.message || "No pudimos cargar los datos de la misión."}</p>
+      <button className="boton-primario" type="button" onClick={reset}>
         Reintentar
       </button>
     </main>

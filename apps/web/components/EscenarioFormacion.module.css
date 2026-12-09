@@ -1,0 +1,222 @@
+.escenario {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--espacio-4);
+  min-height: max(30rem, 58svh);
+  overflow: hidden;
+  border-block: 1px solid var(--color-borde);
+  padding: var(--espacio-5) max(var(--margen-pagina), calc((100% - var(--ancho-maximo)) / 2));
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-fondo-profundo) 55%, transparent),
+      transparent 28%,
+      color-mix(in srgb, var(--color-fondo-profundo) 52%, transparent) 100%
+    ),
+    linear-gradient(
+      90deg,
+      var(--color-fondo-profundo),
+      transparent 30%,
+      transparent 75%,
+      var(--color-fondo-profundo)
+    ),
+    url("https://frontend-ucaldas-yanethm.fly.dev/imagenes/nexo/ciudad-misiones.png") center 55% /
+      cover;
+}
+
+.rotulo {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  color: var(--color-texto);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+}
+
+.plazas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espacio-4);
+  align-items: end;
+  min-height: 21rem;
+}
+
+.plazaVacia,
+.plazaOcupada {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: var(--espacio-2);
+  min-width: 0;
+  position: relative;
+  min-height: 21rem;
+  border: 0;
+  padding: var(--espacio-3);
+  background: transparent;
+  color: var(--color-texto);
+  text-align: center;
+  text-decoration: none;
+}
+
+.plazaVacia {
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  align-content: stretch;
+  padding-bottom: var(--espacio-6);
+}
+
+.plazaVacia:hover,
+.plazaVacia:focus-visible {
+  background: transparent;
+}
+
+.plazaVacia > span,
+.inicial {
+  display: grid;
+  place-items: center;
+  width: clamp(3.5rem, 4vw, 4.5rem);
+  height: clamp(3.5rem, 4vw, 4.5rem);
+  aspect-ratio: 1;
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-pildora);
+  background: color-mix(in srgb, var(--color-fondo) 55%, transparent);
+  color: var(--color-acento);
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+  line-height: 1;
+  transition:
+    background var(--duracion-rapida) var(--curva-nexo),
+    border-color var(--duracion-rapida) var(--curva-nexo);
+}
+
+.plazaVacia > span {
+  align-self: end;
+  margin-bottom: var(--espacio-5);
+}
+
+.plazaVacia::before,
+.plazaOcupada::before {
+  position: absolute;
+  z-index: 0;
+  right: auto;
+  bottom: var(--espacio-1);
+  left: 50%;
+  width: min(80%, 18rem);
+  height: var(--espacio-6);
+  border: 1px solid color-mix(in srgb, var(--color-acento) 65%, transparent);
+  border-radius: var(--radio-pildora);
+  background: color-mix(in srgb, var(--color-fondo-profundo) 45%, transparent);
+  content: "";
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.plazaVacia:hover > span,
+.plazaVacia:focus-visible > span {
+  border-color: var(--color-acento);
+  background: var(--color-superficie-activa);
+}
+
+.plazaVacia strong {
+  position: relative;
+  z-index: 1;
+  font-size: var(--texto-sm);
+}
+
+.plazaVacia small {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 8rem);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-pildora);
+  padding: var(--espacio-2) var(--espacio-4);
+  background: color-mix(in srgb, var(--color-fondo) 52%, transparent);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+}
+
+.plazaOcupada {
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  align-content: end;
+  gap: var(--espacio-1);
+  border: 0;
+  padding-inline: 0;
+  padding-bottom: var(--espacio-3);
+  background: transparent;
+  text-shadow: 0 1px var(--color-fondo-profundo);
+}
+
+.figuraCompleta {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: min(100%, 21rem);
+  min-height: 0;
+  aspect-ratio: 1;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  filter: drop-shadow(
+    0 var(--espacio-2) var(--espacio-3)
+      color-mix(in srgb, var(--color-fondo-profundo) 75%, transparent)
+  );
+}
+
+.plazaOcupada strong,
+.plazaOcupada small {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.plazaOcupada small {
+  color: var(--color-texto-suave);
+}
+
+.plazaOcupada strong,
+.plazaOcupada small {
+  position: relative;
+  z-index: 2;
+}
+
+.instruccion {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+@media (max-width: 42rem) {
+  .escenario {
+    min-height: 38rem;
+    padding-inline: var(--espacio-4);
+  }
+
+  .plazas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espacio-2);
+  }
+
+  .plazaVacia,
+  .plazaOcupada {
+    min-height: 18rem;
+  }
+
+  .plazaVacia {
+    padding-bottom: var(--espacio-6);
+  }
+
+  .plazas {
+    min-height: 38rem;
+  }
+
+  .plazaVacia::before,
+  .plazaOcupada::before {
+    bottom: var(--espacio-1);
+  }
+
+  .figuraCompleta {
+    width: min(100%, 16rem);
+  }
+}

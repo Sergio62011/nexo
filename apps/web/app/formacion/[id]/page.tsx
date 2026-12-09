@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BriefingMision } from "../../../components/BriefingMision";
-import { FiltrosCatalogo } from "../../../components/FiltrosCatalogo";
+import { ListaCatalogo } from "../../../components/ListaCatalogo";
 import { PanelEquipo } from "../../../components/PanelEquipo";
-import { Pendiente } from "../../../components/Pendiente";
+import { EscenarioFormacion } from "../../../components/EscenarioFormacion";
+import { resumirEquipo } from "@dominio/resumir";
 import { consultarMision } from "../../../lib/consultas";
+import { obtenerHeroes } from "../../../lib/servicios";
+import { obtenerMisionesServidor } from "../../../lib/misionesServidor";
+import styles from "../../../components/Pagina.module.css";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -13,23 +17,59 @@ export default async function Formacion({ params }: Props) {
   const misionId = Number(id);
   if (!Number.isInteger(misionId) || misionId < 1) notFound();
 
-  const mision = await consultarMision(misionId);
+  const misiones = await obtenerMisionesServidor();
+  const datosMision = misiones.find((mision) => mision.id === misionId);
+  if (!datosMision) notFound();
+
+  const [mision, paginaInicial] = await Promise.all([consultarMision(misionId), obtenerHeroes(1)]);
+  const cantidadPaginas = Math.ceil(
+    paginaInicial.count / Math.max(paginaInicial.results.length, 1),
+  );
+  const paginasRestantes = await Promise.all(
+    Array.from({ length: Math.max(0, cantidadPaginas - 1) }, (_, indice) =>
+      obtenerHeroes(indice + 2),
+    ),
+  );
+  const heroesCatalogo = [paginaInicial, ...paginasRestantes].flatMap((pagina) => pagina.results);
+  const paginaCatalogoCompleta = {
+    ...paginaInicial,
+    count: heroesCatalogo.length,
+    next: null,
+    previous: null,
+    results: heroesCatalogo,
+  };
+  const idsSugeridos = new Set(mision.heroes.map((heroe) => heroe.id));
+  const resumenSugeridos = resumirEquipo(
+    heroesCatalogo.filter((heroe) => idsSugeridos.has(heroe.id)),
+  );
 
   return (
-    <main className="pagina tema-formacion">
-      <Link href="/">← Volver a la campaña</Link>
-      <p className="kicker">Cuartel de operaciones</p>
-      <h1>Formación · {mision.nombre}</h1>
-      <BriefingMision misionId={misionId} mision={mision} />
-      <div className="dos-columnas">
-        <section aria-label="Héroes disponibles">
-          <FiltrosCatalogo />
-          <Pendiente pasos={[17, 25]} titulo="Héroes para reclutar">
-            Reutiliza la lista del catálogo con TarjetaHeroe. El botón Reclutar despacha
-            {' { tipo: "añadir", id } '} y marca la tarjeta como seleccionada.
-          </Pendiente>
+    <main className={`${styles.sala} tema-formacion`}>
+      <div className={styles.cabeceraSala}>
+        <Link href="/">← Volver a la campaña</Link>
+        <header className={styles.cabeceraFormacion}>
+          <div>
+            <p className="kicker">Preparación del escuadrón</p>
+            <h1>{mision.nombre}</h1>
+            <p>Recluta tus unidades. Equilibra los roles. Prepara la operación.</p>
+          </div>
+          <details className={styles.detallesMision} id="briefing-mision">
+            <summary>Objetivo y condiciones ↗</summary>
+            <BriefingMision
+              misionId={misionId}
+              mision={mision}
+              datos={datosMision}
+              resumenSugeridos={resumenSugeridos}
+            />
+          </details>
+        </header>
+      </div>
+      <EscenarioFormacion mision={datosMision} heroes={heroesCatalogo} />
+      <div className={styles.zonaArsenal}>
+        <section id="heroes" aria-label="Héroes disponibles">
+          <ListaCatalogo inicial={paginaCatalogoCompleta} mision={datosMision} />
         </section>
-        <PanelEquipo misionId={misionId} />
+        <PanelEquipo mision={datosMision} heroes={heroesCatalogo} />
       </div>
     </main>
   );

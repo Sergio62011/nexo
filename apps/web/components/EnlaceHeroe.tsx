@@ -1,3 +1,5 @@
+import styles from "./EnlaceHeroe.module.css";
+
 type HeroeEnlace = { id: number; nombre: string };
 
 export function rutaHeroe(id: number): string {
@@ -8,5 +10,9 @@ export function rutaHeroe(id: number): string {
 }
 
 export function EnlaceHeroe({ heroe }: { heroe: HeroeEnlace }) {
-  return <a href={rutaHeroe(heroe.id)}>{heroe.nombre}</a>;
+  return (
+    <a className={styles.enlace} href={rutaHeroe(heroe.id)}>
+      {heroe.nombre}
+    </a>
+  );
 }

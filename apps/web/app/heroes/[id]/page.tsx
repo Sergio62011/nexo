@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { obtenerHeroe, type ErrorHttp } from "@/lib/servicios";
 import type { Heroe } from "@dominio/tipos";
+import paginaStyles from "@/components/Pagina.module.css";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -21,7 +22,7 @@ export default async function ExpedienteHeroe({ params }: Props) {
     throw fallo;
   }
   return (
-    <main className="pagina">
+    <main className={paginaStyles.pagina}>
       <Link href="/catalogo">← Volver al catálogo</Link>
       <p className="kicker">Expediente de héroe</p>
       <h1>{heroe.nombre}</h1>

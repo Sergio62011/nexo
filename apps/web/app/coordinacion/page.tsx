@@ -1,10 +1,11 @@
 import { Pendiente } from "../../components/Pendiente";
+import paginaStyles from "../../components/Pagina.module.css";
 
 // Vista de coordinación. La cabecera solo enlaza aquí si el rol es coordinador, pero
 // la API verifica el permiso: un operador que entre por la URL recibe 403.
 export default function Coordinacion() {
   return (
-    <main className="pagina">
+    <main className={paginaStyles.pagina}>
       <p className="kicker">Vista de coordinación</p>
       <h1>Publicar misión</h1>
       <Pendiente pasos={[19, 20]} titulo="Formulario de nueva misión">

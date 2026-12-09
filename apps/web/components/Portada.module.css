@@ -1,0 +1,173 @@
+.campana {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--margen-pagina);
+}
+
+.portada {
+  position: relative;
+  display: grid;
+  align-items: center;
+  width: min(100%, var(--ancho-maximo));
+  min-height: 38.75rem;
+  margin-inline: auto;
+  overflow: hidden;
+  background: var(--color-fondo-profundo);
+}
+
+.imagenMarco {
+  position: absolute;
+  inset: 0;
+}
+
+.imagenMarco::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--color-fondo-profundo), transparent 75%);
+  content: "";
+  opacity: 0.86;
+}
+
+.imagen {
+  object-fit: cover;
+  object-position: center 44%;
+}
+
+.textoPortada {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-4);
+  max-width: 40rem;
+  padding: var(--espacio-7) var(--margen-pagina) var(--espacio-9);
+}
+
+.textoPortada h1,
+.textoPortada p {
+  margin: 0;
+}
+
+.textoPortada h1 {
+  max-width: 10ch;
+  font-size: clamp(3.25rem, 6vw, 5.25rem);
+  line-height: 0.99;
+  letter-spacing: -0.055em;
+}
+
+.acento {
+  display: block;
+  color: var(--color-acento);
+}
+
+.textoPortada > p:not(.kicker) {
+  max-width: 34rem;
+  color: var(--color-texto-suave);
+}
+
+.textoPortada > a {
+  min-width: 15.5rem;
+  margin-top: var(--espacio-3);
+  border-radius: 0;
+}
+
+.datosPortada {
+  position: absolute;
+  z-index: 1;
+  inset-inline: var(--margen-pagina);
+  bottom: var(--espacio-4);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  color: var(--color-texto);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+}
+
+.cinta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  width: min(100%, var(--ancho-maximo));
+  margin-inline: auto;
+  border-bottom: 1px solid var(--color-borde);
+  padding: var(--espacio-4) var(--margen-pagina);
+}
+
+.cinta span {
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+}
+
+.cinta p {
+  margin: 0;
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+}
+
+.seccionMisiones {
+  width: min(100%, var(--ancho-maximo));
+  margin-inline: auto;
+  padding: var(--espacio-7) var(--margen-pagina) var(--espacio-9);
+}
+
+@media (max-width: 48rem) {
+  .campana {
+    padding-inline: var(--espacio-3);
+  }
+
+  .portada {
+    min-height: 36rem;
+  }
+
+  .imagenMarco::after {
+    background: linear-gradient(90deg, var(--color-fondo-profundo), transparent 100%);
+    opacity: 0.78;
+  }
+
+  .textoPortada {
+    padding-inline: var(--espacio-5);
+  }
+
+  .datosPortada {
+    inset-inline: var(--espacio-5);
+    font-size: var(--texto-xs);
+  }
+
+  .seccionMisiones {
+    padding-inline: var(--espacio-3);
+  }
+}
+
+@media (max-width: 37.5rem) {
+  .portada {
+    min-height: 35rem;
+  }
+
+  .textoPortada {
+    padding-block: var(--espacio-6) var(--espacio-8);
+  }
+
+  .textoPortada h1 {
+    font-size: clamp(3rem, 14vw, 4rem);
+  }
+
+  .cinta {
+    align-items: flex-start;
+    flex-direction: column;
+    padding-inline: var(--espacio-3);
+  }
+
+  .cinta p {
+    font-size: var(--texto-base);
+  }
+
+  .datosPortada span:last-child {
+    text-align: end;
+  }
+}

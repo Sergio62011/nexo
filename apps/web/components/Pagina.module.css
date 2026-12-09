@@ -1,0 +1,152 @@
+.pagina {
+  display: grid;
+  align-content: start;
+  gap: var(--espacio-4);
+  width: min(100%, var(--ancho-maximo));
+  margin-inline: auto;
+  padding: var(--espacio-7) var(--margen-pagina);
+}
+
+.sala {
+  display: grid;
+  align-content: start;
+  gap: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 var(--espacio-9);
+}
+
+.cabeceraSala {
+  width: min(100%, var(--ancho-maximo));
+  margin-inline: auto;
+  padding: var(--espacio-4) var(--margen-pagina) var(--espacio-5);
+}
+
+.columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+  align-items: start;
+  gap: var(--espacio-6);
+}
+
+.cabeceraFormacion {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+  padding-top: var(--espacio-5);
+}
+
+.cabeceraFormacion h1,
+.cabeceraFormacion p {
+  margin: 0;
+}
+
+.cabeceraFormacion h1 {
+  margin-top: var(--espacio-2);
+  font-size: var(--texto-titulo);
+}
+
+.cabeceraFormacion > div > p:last-child {
+  margin-top: var(--espacio-3);
+}
+
+.cabeceraFormacion > p:not(.kicker) {
+  color: var(--color-texto-suave);
+}
+
+.detallesMision {
+  flex: 0 0 auto;
+}
+
+.detallesMision summary {
+  width: fit-content;
+  color: var(--color-acento);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  cursor: pointer;
+  text-underline-offset: var(--espacio-1);
+}
+
+.detallesMision[open] summary {
+  margin-bottom: var(--espacio-3);
+}
+
+.detallesMision > section {
+  margin-block: var(--espacio-3);
+}
+
+.zonaArsenal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(24rem, 27.5rem);
+  align-items: start;
+  gap: var(--espacio-6);
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+  padding: var(--espacio-7) clamp(var(--espacio-5), 4.3vw, var(--espacio-8)) 0;
+}
+
+.zonaArsenal > section {
+  min-width: 0;
+}
+
+.pieApp {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espacio-4);
+  margin-top: auto;
+  border-top: 1px solid var(--color-borde);
+  padding: var(--espacio-5) var(--margen-pagina);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.pieApp strong {
+  color: var(--color-texto);
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+}
+
+.pieApp a {
+  color: var(--color-acento);
+}
+
+@media (max-width: 56.25rem) {
+  .columnas {
+    grid-template-columns: 1fr;
+  }
+
+  .zonaArsenal {
+    grid-template-columns: 1fr;
+  }
+
+  .cabeceraFormacion {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 37.5rem) {
+  .pagina {
+    padding-block: var(--espacio-5);
+  }
+
+  .sala {
+    padding-block: 0 var(--espacio-6);
+  }
+
+  .cabeceraSala {
+    padding-inline: var(--espacio-4);
+  }
+
+  .zonaArsenal {
+    padding-inline: var(--espacio-4);
+  }
+
+  .pieApp {
+    flex-wrap: wrap;
+  }
+}

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Suspense } from "react";
 import "./globals.css";
-import "./esqueleto.css";
 import { Cabecera } from "../components/Cabecera";
+import headerStyles from "../components/Cabecera.module.css";
+import styles from "../components/Pagina.module.css";
 import { Proveedores } from "../components/Proveedores";
 import { DM_Sans, Space_Grotesk } from "next/font/google";
 
@@ -28,10 +30,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="es" className={`${dmSans.variable} ${spaceGrotesk.variable}`}>
       <body>
         <Proveedores>
-          <Cabecera />
+          <Suspense fallback={<header className={headerStyles.cabecera}><span className={headerStyles.marca}>NEXO</span></header>}>
+            <Cabecera />
+          </Suspense>
           {children}
         </Proveedores>
-        <footer className="pie-app">NEXO · Reto 04 · Frontend Universidad de Caldas</footer>
+        <footer className={styles.pieApp}>
+          <strong>NEXO</strong>
+          <span>Referencia visual del Reto 4 · Personajes originales</span>
+          <a href="https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2/" target="_blank" rel="noreferrer">
+            Explorar API ↗
+          </a>
+        </footer>
       </body>
     </html>
   );

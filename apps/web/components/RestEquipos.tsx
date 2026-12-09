@@ -21,6 +21,7 @@ import {
   type Asignacion,
   type Equipo,
 } from "../lib/operaciones";
+import styles from "./RestEquipos.module.css";
 
 export function RestEquipos() {
   const { sesion, limpiarSesion } = useSesion();
@@ -55,14 +56,20 @@ export function RestEquipos() {
         limpiarSesion();
         return;
       }
-      setError(fallo instanceof Error ? fallo.message : "No se pudieron cargar tus datos.");
+      setError(
+        fallo instanceof TypeError
+          ? "No se pudo conectar con NEXO. Revisa tu conexión y vuelve a intentarlo."
+          : fallo instanceof Error
+            ? fallo.message
+            : "No se pudieron cargar tus datos.",
+      );
     } finally {
       setCargando(false);
     }
-  }, [sesion]);
+  }, [sesion, limpiarSesion]);
 
   useEffect(() => {
-    void recargar();
+    void Promise.resolve().then(recargar);
   }, [recargar]);
 
   async function ejecutar(operacion: () => Promise<unknown>) {
@@ -71,7 +78,11 @@ export function RestEquipos() {
     setCargando(true);
     try {
       const dato = await operacion();
-      setResultado(dato === undefined ? "Operación completada." : JSON.stringify(dato));
+      if (typeof dato === "object" && dato !== null && "nombre" in dato && "id" in dato) {
+        setResultado(`Equipo «${String(dato.nombre)}» guardado con ID ${String(dato.id)}.`);
+      } else {
+        setResultado(dato === undefined ? "Operación completada." : JSON.stringify(dato));
+      }
       await recargar();
     } catch (fallo) {
       if (
@@ -83,7 +94,18 @@ export function RestEquipos() {
         limpiarSesion();
         return;
       }
-      setError(fallo instanceof Error ? fallo.message : "La operación no se pudo completar.");
+      setError(
+        fallo instanceof TypeError
+          ? "No hubo conexión con NEXO. La operación no se confirmó; puedes reintentar."
+          : typeof fallo === "object" &&
+              fallo !== null &&
+              "status" in fallo &&
+              typeof fallo.status === "number"
+            ? `HTTP ${fallo.status}: ${fallo instanceof Error ? fallo.message : "Solicitud rechazada."}`
+            : fallo instanceof Error
+              ? fallo.message
+              : "La operación no se pudo completar.",
+      );
     } finally {
       setCargando(false);
     }
@@ -120,19 +142,24 @@ export function RestEquipos() {
 
   if (!sesion) {
     return (
-      <p>
-        <Link href="/ingresar">Inicia sesión para consultar y gestionar equipos.</Link>
-      </p>
+      <div className={styles.acceso}>
+        <p>Inicia sesión para consultar tus equipos y guardar formaciones en tu cuenta.</p>
+        <Link className="boton-primario" href="/ingresar">Ingresar o crear cuenta</Link>
+      </div>
     );
   }
 
   return (
-    <section aria-label="Gestión REST de equipos y asignaciones">
+    <section className={styles.seccion} aria-label="Gestión REST de equipos y asignaciones">
       <h2>Equipos</h2>
-      <form onSubmit={enviarEquipo}>
-        <label htmlFor="rest-nombre-equipo">Nombre</label>
+      <form className={styles.formulario} onSubmit={enviarEquipo}>
+        <label htmlFor="rest-nombre-equipo">Nombre del equipo</label>
         <input
           id="rest-nombre-equipo"
+          name="nombre"
+          minLength={3}
+          maxLength={60}
+          autoComplete="off"
           required
           value={nombre}
           onChange={(evento) => setNombre(evento.target.value)}
@@ -140,32 +167,35 @@ export function RestEquipos() {
         <label htmlFor="rest-integrantes">IDs de héroes, separados por coma</label>
         <input
           id="rest-integrantes"
+          name="integrantes"
           value={integrantes}
           onChange={(evento) => setIntegrantes(evento.target.value)}
-          placeholder="1, 2, 3"
+          placeholder="Por ejemplo: 2, 7"
         />
-        <button disabled={cargando} type="submit">
+        <small>Escribe entre 2 y 4 IDs distintos, separados por comas.</small>
+        <button className="boton-primario" disabled={cargando} type="submit">
           Crear equipo
         </button>
       </form>
-      <button disabled={cargando} onClick={() => void recargar()} type="button">
+      <button className="boton-primario" disabled={cargando} onClick={() => void recargar()} type="button">
         {cargando ? "Cargando…" : "Actualizar listas"}
       </button>
       {error && (
-        <div role="alert">
+        <div className={styles.error} role="alert">
           <p>{error}</p>
-          <button type="button" onClick={() => void recargar()}>
+          <button className="boton-primario" type="button" onClick={() => void recargar()}>
             Reintentar
           </button>
         </div>
       )}
-      {resultado && <p role="status">Respuesta: {resultado}</p>}
+      {resultado && <p className={styles.resultado} role="status">Respuesta: {resultado}</p>}
       {!cargando && equipos.length === 0 ? <p>No tienes equipos guardados.</p> : null}
-      <ul>
+      <ul className={styles.lista}>
         {equipos.map((equipo) => (
-          <li key={equipo.id}>
+          <li className={styles.item} key={equipo.id}>
             <strong>{equipo.nombre}</strong> · {equipo.integrantes.length} integrantes
             <button
+              className="boton-primario"
               type="button"
               disabled={cargando}
               onClick={() => void ejecutar(() => obtenerEquipo(sesion.token, equipo.id))}
@@ -173,6 +203,7 @@ export function RestEquipos() {
               Consultar
             </button>
             <button
+              className="boton-primario"
               type="button"
               disabled={cargando}
               onClick={() =>
@@ -186,6 +217,7 @@ export function RestEquipos() {
               Editar nombre (PATCH)
             </button>
             <button
+              className="boton-primario"
               type="button"
               disabled={cargando}
               onClick={() =>
@@ -200,6 +232,7 @@ export function RestEquipos() {
               Reemplazar (PUT)
             </button>
             <button
+              className="boton-primario"
               type="button"
               disabled={cargando}
               onClick={() => void ejecutar(() => eliminarEquipo(sesion.token, equipo.id))}
@@ -211,7 +244,7 @@ export function RestEquipos() {
       </ul>
 
       <h2>Asignaciones</h2>
-      <form onSubmit={enviarAsignacion}>
+      <form className={styles.formulario} onSubmit={enviarAsignacion}>
         <label htmlFor="rest-equipo-id">ID del equipo</label>
         <input
           id="rest-equipo-id"
@@ -230,16 +263,17 @@ export function RestEquipos() {
           value={misionId}
           onChange={(evento) => setMisionId(evento.target.value)}
         />
-        <button disabled={cargando} type="submit">
+        <button className="boton-primario" disabled={cargando} type="submit">
           Crear asignación
         </button>
       </form>
       {!cargando && asignaciones.length === 0 ? <p>No tienes asignaciones guardadas.</p> : null}
-      <ul>
+      <ul className={styles.lista}>
         {asignaciones.map((asignacion) => (
-          <li key={asignacion.id}>
+          <li className={styles.item} key={asignacion.id}>
             Equipo {asignacion.equipoId} · misión {asignacion.misionId}
             <button
+              className="boton-primario"
               type="button"
               disabled={cargando}
               onClick={() => void ejecutar(() => obtenerAsignacion(sesion.token, asignacion.id))}
@@ -247,6 +281,7 @@ export function RestEquipos() {
               Consultar
             </button>
             <button
+              className="boton-primario"
               type="button"
               disabled={cargando}
               onClick={() =>
@@ -260,6 +295,7 @@ export function RestEquipos() {
               Editar misión (PATCH)
             </button>
             <button
+              className="boton-primario"
               type="button"
               disabled={cargando}
               onClick={() =>
@@ -274,6 +310,7 @@ export function RestEquipos() {
               Reemplazar (PUT)
             </button>
             <button
+              className="boton-primario"
               type="button"
               disabled={cargando}
               onClick={() => void ejecutar(() => eliminarAsignacion(sesion.token, asignacion.id))}

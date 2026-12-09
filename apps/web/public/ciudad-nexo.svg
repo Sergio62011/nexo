@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Ciudad Nexo</title>
+  <desc id="desc">Una ciudad futurista al anochecer, rodeada por montañas y luces verdes.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#142426"/><stop offset="1" stop-color="#203833"/></linearGradient>
+    <linearGradient id="glow" x2="0" y2="1"><stop stop-color="#c9ee85" stop-opacity=".4"/><stop offset="1" stop-color="#c9ee85" stop-opacity="0"/></linearGradient>
+    <pattern id="windows" width="34" height="38" patternUnits="userSpaceOnUse"><rect x="8" y="9" width="8" height="12" rx="2" fill="#c9ee85" opacity=".8"/><rect x="22" y="9" width="6" height="12" rx="2" fill="#a4b5b3" opacity=".45"/></pattern>
+  </defs>
+  <rect width="1200" height="760" fill="url(#sky)"/>
+  <circle cx="850" cy="190" r="170" fill="url(#glow)"/>
+  <path d="M0 410 170 245l122 122 178-205 160 199 143-147 158 188 116-116 153 152v322H0Z" fill="#0c181a" opacity=".85"/>
+  <path d="M0 490 168 330l121 120 179-205 161 200 144-147 158 188 116-116 153 152v238H0Z" fill="#142426"/>
+  <g fill="#1a2d2c" stroke="#6d897a" stroke-opacity=".55" stroke-width="3">
+    <path d="M76 436h148v324H76zM250 380h132v380H250zM410 448h140v312H410zM575 322h166v438H575zM770 420h137v340H770zM937 350h174v410H937zM1120 462h80v298h-80z"/>
+    <path d="M606 322v-90h104v90M1002 350v-75h43v75"/>
+  </g>
+  <g fill="url(#windows)" opacity=".95"><path d="M76 436h148v324H76zM250 380h132v380H250zM410 448h140v312H410zM575 322h166v438H575zM770 420h137v340H770zM937 350h174v410H937zM1120 462h80v298h-80z"/></g>
+  <path d="M0 658h1200v102H0z" fill="#091416"/>
+  <path d="M0 658h1200" stroke="#c9ee85" stroke-opacity=".65" stroke-width="3"/>
+  <path d="M560 760 600 660h26l52 100" fill="#203833" stroke="#6d897a" stroke-width="2"/>
+  <g fill="#c9ee85"><circle cx="95" cy="680" r="5"/><circle cx="1080" cy="691" r="5"/><circle cx="870" cy="685" r="4"/></g>
+</svg>

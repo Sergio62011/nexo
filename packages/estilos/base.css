@@ -52,6 +52,11 @@ h2 {
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espacio-4);
+  text-decoration: none;
   transition:
     background-color var(--duracion-rapida) var(--curva-nexo),
     border-color var(--duracion-rapida) var(--curva-nexo),

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useReducer, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useReducer, useRef, type ReactNode } from "react";
 import { equipoReducer } from "@dominio/equipoReducer";
 import { useSesion } from "./sesion";
 
@@ -22,9 +22,11 @@ const EquipoContext = createContext<ValorEquipo | null>(null);
 export function EquipoProveedor({ children }: { children: ReactNode }) {
   const { sesion } = useSesion();
   const [ids, despachar] = useReducer(equipoReducer, []);
+  const sesionAnterior = useRef(Boolean(sesion));
 
   useEffect(() => {
-    if (!sesion && ids.length > 0) despachar({ tipo: "vaciar" });
+    if (sesionAnterior.current && !sesion && ids.length > 0) despachar({ tipo: "vaciar" });
+    sesionAnterior.current = Boolean(sesion);
   }, [ids.length, sesion]);
 
   return <EquipoContext.Provider value={{ ids, despachar }}>{children}</EquipoContext.Provider>;

@@ -1,0 +1,165 @@
+.formulario {
+  display: grid;
+  gap: var(--espacio-3);
+  width: 100%;
+  margin: 0;
+}
+
+.formulario input {
+  min-width: 0;
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.mensajeError {
+  color: var(--color-texto-peligro);
+}
+
+.mensajeEstado {
+  color: var(--color-texto-suave);
+}
+
+.cambiarModo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.acceso {
+  width: min(100%, var(--ancho-maximo));
+  min-height: min(72vh, 52rem);
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 30rem);
+  align-items: center;
+  gap: var(--espacio-8);
+}
+
+.presentacion {
+  display: grid;
+  justify-items: start;
+  gap: var(--espacio-4);
+  max-width: 42rem;
+}
+
+.presentacion h1,
+.presentacion p {
+  margin: 0;
+}
+
+.presentacion h1 {
+  max-width: 9ch;
+}
+
+.presentacion > p:last-child {
+  max-width: 34rem;
+  color: var(--color-texto-suave);
+}
+
+.tarjetaAcceso {
+  display: grid;
+  gap: var(--espacio-5);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  padding: var(--espacio-6);
+  background: var(--color-superficie);
+  box-shadow: var(--sombra-elevada);
+}
+
+.modos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-2);
+  border-bottom: 1px solid var(--color-borde);
+  padding-bottom: var(--espacio-4);
+}
+
+.modo {
+  min-height: var(--espacio-6);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-fondo-profundo);
+  color: var(--color-texto-suave);
+  font: inherit;
+  cursor: pointer;
+}
+
+.modoActivo {
+  border-color: var(--color-acento);
+  background: var(--color-superficie-activa);
+  color: var(--color-acento);
+}
+
+.formulario label {
+  color: var(--color-texto);
+  font-weight: 700;
+}
+
+.formulario input {
+  min-height: var(--espacio-6);
+}
+
+.ayuda {
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-xs);
+}
+
+.mensajeError,
+.mensajeEstado {
+  margin: 0;
+  border-radius: var(--radio-sm);
+  padding: var(--espacio-3) var(--espacio-4);
+}
+
+.mensajeError {
+  border: 1px solid var(--color-peligro);
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto-peligro);
+}
+
+.mensajeEstado {
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto-suave);
+}
+
+.sesionActiva {
+  display: grid;
+  gap: var(--espacio-4);
+  max-width: 38rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  padding: var(--espacio-6);
+  background: var(--color-superficie);
+}
+
+.sesionActiva h1,
+.sesionActiva p {
+  margin: 0;
+}
+
+.sesionActiva p {
+  color: var(--color-texto-suave);
+}
+
+@media (max-width: 56.25rem) {
+  .acceso {
+    min-height: auto;
+    grid-template-columns: 1fr;
+    gap: var(--espacio-6);
+  }
+
+  .presentacion h1 {
+    max-width: 12ch;
+  }
+}
+
+@media (max-width: 37.5rem) {
+  .tarjetaAcceso,
+  .sesionActiva {
+    padding: var(--espacio-4);
+  }
+}

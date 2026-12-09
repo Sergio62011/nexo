@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 780" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#0b1b1d"/>
+      <stop offset=".48" stop-color="#1b3434"/>
+      <stop offset="1" stop-color="#3a5750"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#193638"/>
+      <stop offset="1" stop-color="#08191c"/>
+    </linearGradient>
+    <linearGradient id="sunset" x2="0" y2="1">
+      <stop stop-color="#f1c87b" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#f1c87b" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="windows" width="42" height="42" patternUnits="userSpaceOnUse">
+      <rect x="7" y="8" width="8" height="13" rx="2" fill="#d8e995" opacity=".72"/>
+      <rect x="25" y="8" width="8" height="13" rx="2" fill="#e6b66e" opacity=".54"/>
+      <rect x="7" y="29" width="8" height="7" rx="2" fill="#70aaa1" opacity=".62"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1800v780H0z"/>
+  <circle cx="1250" cy="225" r="140" fill="url(#sunset)" filter="url(#glow)"/>
+  <circle cx="1250" cy="225" r="82" fill="#f0c77c" opacity=".48"/>
+  <path fill="#122527" d="m0 395 142-95 118 57 176-162 136 109 168-144 153 141 149-87 174 82 174-126 168 105 142-72v297H0z"/>
+  <path fill="#203735" d="m0 472 186-102 136 61 194-174 128 130 188-119 161 106 195-71 138 85 176-137 166 103v274H0z"/>
+  <path fill="#17292a" d="M0 491h1800v177H0z"/>
+  <g fill="#1e3533" stroke="#668178" stroke-opacity=".45" stroke-width="3">
+    <path d="M44 452h133v216H44zM198 415h118v253H198zM339 477h148v191H339zM508 384h152v284H508zM681 434h132v234H681zM837 369h172v299H837zM1033 447h127v221h-127zM1181 398h178v270h-178zM1380 444h133v224h-133zM1536 374h154v294h-154zM1711 472h89v196h-89z"/>
+    <path d="M548 384v-72h72v72M889 369V259h61v110M1230 398v-83h84v83M1577 374v-108h66v108"/>
+  </g>
+  <g fill="url(#windows)">
+    <path d="M44 452h133v216H44zM198 415h118v253H198zM339 477h148v191H339zM508 384h152v284H508zM681 434h132v234H681zM837 369h172v299H837zM1033 447h127v221h-127zM1181 398h178v270h-178zM1380 444h133v224h-133zM1536 374h154v294h-154zM1711 472h89v196h-89z"/>
+  </g>
+  <path fill="#101f21" d="M0 637h1800v143H0z"/>
+  <path fill="url(#water)" d="M0 668h1800v112H0z"/>
+  <path stroke="#d2bd79" stroke-opacity=".56" stroke-width="4" d="M0 669h1800"/>
+  <g stroke="#75a59a" stroke-opacity=".34" stroke-width="3">
+    <path d="M55 705h284m-176 23h202m510-25h354m-501 29h673m-170 21h219M94 764h405m472-13h197"/>
+  </g>
+  <g fill="#d1e884" filter="url(#glow)">
+    <circle cx="353" cy="676" r="9"/><circle cx="1140" cy="682" r="8"/><circle cx="1648" cy="689" r="9"/>
+  </g>
+  <g fill="#d1e884">
+    <circle cx="353" cy="676" r="4"/><circle cx="1140" cy="682" r="4"/><circle cx="1648" cy="689" r="4"/>
+  </g>
+</svg>

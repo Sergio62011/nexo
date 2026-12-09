@@ -1,13 +1,6 @@
-import { RestEquipos } from "../../components/RestEquipos";
+import { redirect } from "next/navigation";
 
-// Equipos y asignaciones guardados en la API. Requiere sesión: conviértelo en un
-// componente cliente (o usa uno dentro) que lea el token con useSesion().
-export default function MisEquipos() {
-  return (
-    <main className="pagina">
-      <p className="kicker">Operaciones guardadas</p>
-      <h1>Mis equipos</h1>
-      <RestEquipos />
-    </main>
-  );
+// Sala de mando es el planificador interactivo de la misión inicial.
+export default function SalaDeMando() {
+  redirect("/formacion/1");
 }

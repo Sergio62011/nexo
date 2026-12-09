@@ -1,0 +1,40 @@
+.briefing {
+  display: grid;
+  gap: var(--espacio-4);
+  margin-block: var(--espacio-5);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  padding: var(--espacio-5);
+  background: var(--color-superficie);
+}
+
+.lista {
+  display: grid;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding-inline-start: var(--espacio-5);
+}
+
+.formulario {
+  display: grid;
+  gap: var(--espacio-3);
+  max-width: 32rem;
+}
+
+.formulario input {
+  min-width: 0;
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--color-fondo-profundo);
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.error {
+  color: var(--color-texto-peligro);
+}
+
+.resultado {
+  color: var(--color-texto-suave);
+}

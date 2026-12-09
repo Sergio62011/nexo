@@ -1,19 +1,93 @@
-import type { Heroe } from "../../../packages/dominio/tipos";
-import { Pendiente } from "./Pendiente";
+"use client";
+
+import Link from "next/link";
+import type { CSSProperties } from "react";
+import type { Heroe } from "@dominio/tipos";
+import { useEquipo } from "../context/equipo";
+import { EnlaceHeroe } from "./EnlaceHeroe";
+import styles from "./TarjetaHeroe.module.css";
+
+const ATLAS_CUERPOS =
+  "https://frontend-ucaldas-yanethm.fly.dev/imagenes/nexo/cuerpos-completos.png";
 
 type Props = {
   heroe: Heroe;
   seleccionada?: boolean;
 };
 
-// Tarjeta de un héroe del catálogo. Recibe los datos por props; no hace peticiones.
-export function TarjetaHeroe({ heroe }: Props) {
+export function TarjetaHeroe({ heroe, seleccionada: seleccionadaProp }: Props) {
+  const { ids, despachar } = useEquipo();
+  const seleccionada = seleccionadaProp ?? ids.includes(heroe.id);
+  const estiloRetrato: CSSProperties | undefined = heroe.arte
+    ? {
+        backgroundImage: `url("${ATLAS_CUERPOS}")`,
+        backgroundSize: `${heroe.arte.columnas * 100}% ${heroe.arte.filas * 100}%`,
+        backgroundPosition: `${heroe.arte.columnas > 1 ? (heroe.arte.columna / (heroe.arte.columnas - 1)) * 100 : 0}% ${heroe.arte.filas > 1 ? (heroe.arte.fila / (heroe.arte.filas - 1)) * 100 : 0}%`,
+      }
+    : undefined;
+
   return (
-    <Pendiente pasos={[2, 15, 36]} titulo={`Tarjeta de ${heroe.nombre}`}>
-      Lleva aquí tu TarjetaHeroe del laboratorio (paso 2): retrato del atlas, rol, coste,
-      estadísticas y botón Reclutar que despacha {'{ tipo: "añadir", id }'} al EquipoContext. El
-      nombre enlaza al expediente con EnlaceHeroe (paso 15). Los estilos van en
-      TarjetaHeroe.module.css (paso 36).
-    </Pendiente>
+    <article
+      className={`${styles.tarjeta} ${seleccionada ? styles.seleccionada : ""}`}
+      aria-label={`Héroe ${heroe.nombre}${seleccionada ? ", seleccionado" : ""}`}
+    >
+      <div className={styles.imagen}>
+        {heroe.arte && (
+          <div
+            className={styles.retrato}
+            role="img"
+            aria-label={`Cuerpo completo de ${heroe.nombre}`}
+            style={estiloRetrato}
+          />
+        )}
+        <span className={styles.rol}>{heroe.rol}</span>
+        {seleccionada ? (
+          <span className={styles.enEquipo}>En tu equipo</span>
+        ) : (
+          <Link className={styles.expediente} href={`/heroes/${heroe.id}`}>
+            Ver expediente ↗
+          </Link>
+        )}
+      </div>
+      <div className={styles.cuerpo}>
+        <div className={styles.identidad}>
+          <div>
+            <p className={styles.tipo}>{heroe.poder ?? "Agente NEXO"}</p>
+            <h3 className={styles.nombre}>
+              <EnlaceHeroe heroe={heroe} />
+            </h3>
+          </div>
+          <p className={styles.coste}>
+            <strong>{heroe.coste}</strong>
+            <small>créditos</small>
+          </p>
+        </div>
+        <dl className={styles.estadisticas}>
+          {(["fuerza", "inteligencia", "velocidad"] as const).map((atributo) => (
+            <div key={atributo}>
+              <dt>{atributo === "inteligencia" ? "Intelecto" : atributo}</dt>
+              <dd>{heroe[atributo]}</dd>
+              <span className={styles.barra} aria-hidden="true">
+                <span style={{ width: `${Math.min(100, Math.max(0, heroe[atributo]))}%` }} />
+              </span>
+            </div>
+          ))}
+        </dl>
+        <div className={styles.acciones}>
+          <button
+            className={styles.botonReclutar}
+            type="button"
+            disabled={!seleccionada && ids.length >= 4}
+            onClick={() => despachar({ tipo: seleccionada ? "retirar" : "añadir", id: heroe.id })}
+          >
+            {seleccionada
+              ? "✓ En equipo · retirar"
+              : ids.length >= 4
+                ? "Equipo completo"
+                : "+ Reclutar agente"}
+          </button>
+        </div>
+      </div>
+    </article>
   );
 }

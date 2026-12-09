@@ -4,21 +4,23 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useSesion } from "../context/sesion";
+import { useEquipo } from "../context/equipo";
 import { cerrarSesion } from "../lib/autenticacion";
+import styles from "./Cabecera.module.css";
 
-const enlaces = [
-  { href: "/", texto: "Campaña" },
-  { href: "/catalogo", texto: "Catálogo" },
-  { href: "/equipos", texto: "Mis equipos" },
-];
+const enlaces = [{ href: "/", texto: "Campaña" }];
 
 export function Cabecera() {
   const ruta = usePathname();
   const router = useRouter();
   const { sesion, limpiarSesion } = useSesion();
+  const { ids } = useEquipo();
   const [saliendo, setSaliendo] = useState(false);
   const [errorSalida, setErrorSalida] = useState<string | null>(null);
-  const actual = (href: string) => (ruta === href ? "page" : undefined);
+  const actual = (href: string) =>
+    ruta === href || (href === "/formacion/1" && ruta.startsWith("/formacion/"))
+      ? "page"
+      : undefined;
 
   async function salir() {
     if (!sesion) return;
@@ -48,16 +50,21 @@ export function Cabecera() {
   }
 
   return (
-    <header className="cabecera-app">
-      <Link href="/" className="marca">
-        NEXO
+    <header className={styles.cabecera}>
+      <Link href="/" className={styles.marca}>
+        <span>NEXO</span>
+        <small>OPERATIONS NETWORK</small>
       </Link>
-      <nav aria-label="Principal">
+      <nav className={styles.navegacion} aria-label="Principal">
         {enlaces.map((enlace) => (
           <Link key={enlace.href} href={enlace.href} aria-current={actual(enlace.href)}>
             {enlace.texto}
           </Link>
         ))}
+        <Link href="/formacion/1" aria-current={actual("/formacion/1")}>
+          Sala de mando <span className={styles.contador}>{ids.length}</span>
+        </Link>
+        <a href="https://frontend-ucaldas-yanethm.fly.dev/modulo-6/reto-nexo#taller">El reto ↗</a>
         {sesion?.usuario.rol === "coordinador" && (
           <Link href="/coordinacion" aria-current={actual("/coordinacion")}>
             Coordinación
@@ -65,8 +72,9 @@ export function Cabecera() {
         )}
       </nav>
       {sesion ? (
-        <div className="sesion-app">
-          <span>{sesion.usuario.usuario}</span>
+        <div className={styles.sesion}>
+          <span className={styles.estado}>Central en línea</span>
+          <span className={styles.usuario}>{sesion.usuario.usuario}</span>
           <button
             type="button"
             className="boton-primario"
@@ -77,11 +85,18 @@ export function Cabecera() {
           </button>
         </div>
       ) : (
-        <Link href="/ingresar" className="boton-primario">
-          Ingresar
-        </Link>
+        <div className={styles.sesion}>
+          <span className={styles.estado}>Central en línea</span>
+          <Link href="/ingresar" className={styles.ingresar}>
+            Ingresar
+          </Link>
+        </div>
       )}
-      {errorSalida && <p role="alert">{errorSalida}</p>}
+      {errorSalida && (
+        <p className={styles.errorSalida} role="alert">
+          {errorSalida}
+        </p>
+      )}
     </header>
   );
 }
