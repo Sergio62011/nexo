@@ -10,7 +10,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
 import { equipoSchema, type DatosEquipo } from "../lib/formulario";
-import { crearEquipo } from "../lib/operaciones";
+import { crearAsignacion, crearEquipo, type Equipo } from "../lib/operaciones";
 import { interpretarEquipo } from "../lib/respuestaEquipo";
 import styles from "./PanelEquipo.module.css";
 
@@ -32,6 +32,7 @@ export function PanelEquipo({ mision, heroes }: Props) {
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [errorFormato, setErrorFormato] = useState<string | null>(null);
   const [resultado, setResultado] = useState<string | null>(null);
+  const [equipoPendiente, setEquipoPendiente] = useState<Equipo | null>(null);
   const {
     register,
     handleSubmit,
@@ -56,6 +57,8 @@ export function PanelEquipo({ mision, heroes }: Props) {
   const cumplePlazas = ids.length >= 2 && ids.length <= 4;
   const cumplePresupuesto = resumen.coste <= mision.presupuesto;
   const cumplePotencia = resumen.potencia >= mision.objetivo;
+  const cumpleRoles = mision.rolesRequeridos.every((rol) => resumen.roles.includes(rol));
+  const cumpleRequisitos = cumplePlazas && cumplePresupuesto && cumplePotencia && cumpleRoles;
   const requisitos = [
     { cumple: cumplePlazas, texto: `${ids.length} de 4 plazas · mínimo 2` },
     {
@@ -85,6 +88,10 @@ export function PanelEquipo({ mision, heroes }: Props) {
 
   async function guardarEquipo(datosFormulario: DatosEquipo) {
     if (!sesion || cargando) return;
+    if (!cumpleRequisitos && !equipoPendiente) {
+      setErrorServidor("Completa las plazas, el presupuesto, la potencia y los roles requeridos antes de guardar.");
+      return;
+    }
     const validacion = equipoSchema.safeParse(datosFormulario);
     if (!validacion.success) return;
 
@@ -93,15 +100,22 @@ export function PanelEquipo({ mision, heroes }: Props) {
     setErrorFormato(null);
     setResultado(null);
     try {
-      const respuesta = await crearEquipo(sesion.token, validacion.data);
-      const interpretado = interpretarEquipo(respuesta);
-      if (!interpretado.ok) {
-        setErrorFormato(interpretado.error);
-        return;
+      let equipo = equipoPendiente;
+      if (!equipo) {
+        const respuesta = await crearEquipo(sesion.token, validacion.data);
+        const interpretado = interpretarEquipo(respuesta);
+        if (!interpretado.ok) {
+          setErrorFormato(interpretado.error);
+          return;
+        }
+        equipo = interpretado.equipo;
+        setEquipoPendiente(equipo);
       }
+      await crearAsignacion(sesion.token, { equipoId: equipo.id, misionId: mision.id });
       setResultado(
-        `Equipo «${interpretado.equipo.nombre}» guardado (ID ${interpretado.equipo.id}).`,
+        `Equipo «${equipo.nombre}» guardado y asignado a «${mision.nombre}».`,
       );
+      setEquipoPendiente(null);
       reset({ nombre: "", integrantes: ids.length > 0 ? ids : [0, 0] });
     } catch (fallo) {
       if (
@@ -320,8 +334,8 @@ export function PanelEquipo({ mision, heroes }: Props) {
               </Link>
             </p>
           ) : (
-            <button className="boton-primario" type="submit" disabled={cargando || !cumplePlazas}>
-              {cargando ? "Guardando…" : "Guardar equipo en NEXO"}
+            <button className="boton-primario" type="submit" disabled={cargando || (!cumpleRequisitos && !equipoPendiente)}>
+              {cargando ? "Guardando y asignando…" : equipoPendiente ? "Reintentar asignación" : "Guardar equipo y asignar misión"}
             </button>
           )}
           {sesion && (
@@ -339,13 +353,11 @@ export function PanelEquipo({ mision, heroes }: Props) {
       {errorServidor && (
         <div className={styles.error} role="alert">
           <p>{errorServidor}</p>
-          <button
-            className="boton-primario"
-            type="button"
-            onClick={() => void handleSubmit(guardarEquipo)()}
-          >
-            Reintentar
-          </button>
+          {equipoPendiente && (
+            <button className="boton-primario" type="button" onClick={() => void handleSubmit(guardarEquipo)()}>
+              Reintentar asignación del equipo guardado
+            </button>
+          )}
         </div>
       )}
       {errorFormato && (
